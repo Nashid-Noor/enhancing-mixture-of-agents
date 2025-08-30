@@ -1,0 +1,33 @@
+# Core dependencies
+asyncio
+numpy
+pandas
+matplotlib
+seaborn
+scipy
+
+# Provider SDKs
+together
+ollama
+
+# Optional evaluation dependencies
+datasets
+transformers
+torch
+
+# Utility libraries
+pathlib
+hashlib
+dataclasses
+typing
+collections
+concurrent
+datetime
+json
+logging
+os
+pathlib
+re
+sys
+time
+warnings
