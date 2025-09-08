@@ -1599,8 +1599,7 @@ class EnhancedMoAOptimizationSystem:
     async def benchmark_all_optimizations(self):
    
         
-        test_query = "What are the key principles of sustainable development and their implementation challenges?"
-        
+        test_query = "Analyze the geopolitical implications of renewable energy transition on global supply chains, considering economic, environmental, and social factors. Provide a comprehensive assessment that includes: 1) Current state analysis of major renewable technologies and their supply chain dependencies, 2) Geopolitical shifts resulting from reduced fossil fuel dependence, 3) Economic impacts on traditional energy-exporting nations, 4) Social implications for affected communities, 5) Strategic recommendations for policymakers to manage this transition while maintaining international stability. Support your analysis with specific examples and cite relevant economic theories."        
         optimizations = [
             OptimizationType.BASELINE,
             OptimizationType.SMART_QUERY_ROUTING,

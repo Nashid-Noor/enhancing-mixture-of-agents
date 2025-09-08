@@ -568,7 +568,7 @@ async def test_ollama_integration():
     """Test function to verify Ollama integration works"""
     logger.info("Testing Ollama integration...")
     
-    user_prompt = "What are the key differences between machine learning and artificial intelligence?"
+    user_prompt = "Analyze the geopolitical implications of renewable energy transition on global supply chains, considering economic, environmental, and social factors. Provide a comprehensive assessment that includes: 1) Current state analysis of major renewable technologies and their supply chain dependencies, 2) Geopolitical shifts resulting from reduced fossil fuel dependence, 3) Economic impacts on traditional energy-exporting nations, 4) Social implications for affected communities, 5) Strategic recommendations for policymakers to manage this transition while maintaining international stability. Support your analysis with specific examples and cite relevant economic theories."
     system_prompt = """You have been provided with multiple responses to the user's question. Your task is to synthesize these responses into a single, comprehensive, and high-quality answer."""
     
     try:
