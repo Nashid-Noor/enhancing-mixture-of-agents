@@ -24,17 +24,15 @@ logging.basicConfig(
 )
 logger = logging.getLogger('enhanced_moa_ttft')
 
-# ============================================================================
-# SECTION 1: ENHANCED DATA CLASSES AND ENUMS (unchanged)
-# ============================================================================
+
 
 class Provider(Enum):
-    """Supported providers"""
+
     TOGETHER = "together"
     OLLAMA = "ollama"
 
 class OptimizationType(Enum):
-    """Enhanced optimization types"""
+
     BASELINE = "baseline"
     SMART_QUERY_ROUTING = "smart_query_routing"
     STREAMING_INCREMENTAL_AGGREGATION = "streaming_incremental_aggregation"
@@ -42,14 +40,14 @@ class OptimizationType(Enum):
     STREAMING_SEMANTIC_DEDUP = "streaming_semantic_dedup"
 
 class QueryComplexity(Enum):
-    """Query complexity levels"""
+
     SIMPLE = "simple"
     MEDIUM = "medium"
     COMPLEX = "complex"
     EXPERT = "expert"
 
 class QueryDomain(Enum):
-    """Query domain categories"""
+
     MATH = "mathematics"
     CODING = "programming" 
     CREATIVE = "creative_writing"
@@ -60,7 +58,7 @@ class QueryDomain(Enum):
 
 @dataclass
 class ComplexityMetrics:
-    """Detailed complexity assessment"""
+
     overall_complexity: QueryComplexity
     domain: QueryDomain
     cognitive_load: float
@@ -71,7 +69,7 @@ class ComplexityMetrics:
 
 @dataclass
 class ResponseMetadata:
-    """Metadata for tracking response characteristics"""
+
     content: str
     model: str
     arrival_time: float
@@ -84,7 +82,7 @@ class ResponseMetadata:
 
 @dataclass
 class SemanticCluster:
-    """Represents a cluster of semantically similar responses"""
+
     representative: ResponseMetadata
     members: List[ResponseMetadata] = field(default_factory=list)
     cluster_id: str = ""
@@ -92,7 +90,7 @@ class SemanticCluster:
 
 @dataclass
 class CacheEntry:
-    """Enhanced cache entry with semantic information"""
+
     query_hash: str
     semantic_hash: str
     response: str
@@ -105,21 +103,19 @@ class CacheEntry:
 @dataclass
 class MoAConfig:
     
-    # Core architecture
+
     architecture: str = "traditional_moa"
-    layers: int = 3  # ✅ THIS IS NOW PROPERLY USED
+    layers: int = 3  
     
-    # Model configurations
+
     traditional_proposers: List[str] = field(default_factory=lambda: [
         "qwen2.5:14b", "llama3.1:8b", "mistral:7b", 
         "qwen2.5:7b", "wizardlm2:7b", "deepseek-coder:6.7b"
     ])
     aggregator_model: str = "llama3.1:8b"
     
-    # Provider settings
     provider: Provider = Provider.OLLAMA
     
-    # Model parameters
     temperature: float = 0.7
     max_tokens: int = 512
 
@@ -206,16 +202,13 @@ class AdvancedComplexityAssessor:
     def assess_complexity(self, query: str) -> ComplexityMetrics:
         query_lower = query.lower()
         
-        # Domain classification
         domain = self._classify_domain(query_lower)
         
-        # Multi-dimensional analysis
         cognitive_load = self._assess_cognitive_load(query_lower, domain)
         domain_specificity = self._assess_domain_specificity(query_lower, domain)
         reasoning_depth = self._assess_reasoning_depth(query_lower)
         creativity_required = self._assess_creativity_requirement(query_lower, domain)
         
-        # Overall complexity synthesis
         overall_complexity, confidence = self._synthesize_complexity(
             cognitive_load, domain_specificity, reasoning_depth, creativity_required
         )
@@ -231,7 +224,6 @@ class AdvancedComplexityAssessor:
         )
     
     def _classify_domain(self, query: str) -> QueryDomain:
-        """Classify query domain using keyword matching"""
         domain_scores = {}
         
         for domain, difficulty_keywords in self.domain_keywords.items():
@@ -243,7 +235,6 @@ class AdvancedComplexityAssessor:
                         score += weight
             domain_scores[domain] = score
         
-        # Fallback classification
         if not any(domain_scores.values()):
             if any(pattern in query for pattern in ['create', 'write', 'generate', 'story', 'poem']):
                 return QueryDomain.CREATIVE
@@ -262,12 +253,10 @@ class AdvancedComplexityAssessor:
         """Assess cognitive complexity requirements"""
         load_score = 0.0
         
-        # Length factor (non-linear)
         word_count = len(query.split())
         length_factor = min(1.0, np.log(word_count + 1) / np.log(100))
         load_score += length_factor * 0.3
         
-        # Multi-step indicators
         multi_step_patterns = [
             r'\b(step by step|first.*then.*finally)\b',
             r'\b(part \d+|section \d+|phase \d+)\b'
@@ -275,7 +264,6 @@ class AdvancedComplexityAssessor:
         multi_step_count = sum(1 for pattern in multi_step_patterns if re.search(pattern, query))
         load_score += min(0.4, multi_step_count * 0.2)
         
-        # Abstract thinking indicators
         abstract_patterns = ['concept', 'theory', 'principle', 'philosophy', 'implications']
         abstract_score = sum(0.1 for pattern in abstract_patterns if pattern in query)
         load_score += min(0.3, abstract_score)
@@ -298,17 +286,14 @@ class AdvancedComplexityAssessor:
     def _assess_reasoning_depth(self, query: str) -> float:
         reasoning_score = 0.0
         
-        # Causal reasoning
         causal_patterns = ['because', 'therefore', 'consequently', 'as a result', 'leads to']
         causal_score = sum(0.15 for pattern in causal_patterns if pattern in query)
         reasoning_score += min(0.4, causal_score)
         
-        # Comparative reasoning
         comparative_patterns = ['compare', 'contrast', 'versus', 'better than', 'trade-off']
         comp_score = sum(0.1 for pattern in comparative_patterns if pattern in query)
         reasoning_score += min(0.3, comp_score)
         
-        # Critical thinking indicators
         critical_patterns = ['evaluate', 'critique', 'analyze', 'assess', 'examine']
         critical_score = sum(0.1 for pattern in critical_patterns if pattern in query)
         reasoning_score += min(0.3, critical_score)
@@ -318,13 +303,11 @@ class AdvancedComplexityAssessor:
     def _assess_creativity_requirement(self, query: str, domain: QueryDomain) -> float:
         creativity_score = 0.0
         
-        # Domain-based creativity
         if domain == QueryDomain.CREATIVE:
             creativity_score += 0.6
         elif domain in [QueryDomain.CODING, QueryDomain.ANALYSIS]:
             creativity_score += 0.3
         
-        # Creative task indicators
         creative_patterns = ['create', 'generate', 'design', 'invent', 'brainstorm', 'innovative']
         creative_matches = sum(0.1 for pattern in creative_patterns if pattern in query)
         creativity_score += min(0.4, creative_matches)
@@ -348,12 +331,10 @@ class AdvancedComplexityAssessor:
             creativity_required * weights['creativity_required']
         )
         
-        # Confidence based on signal consistency
         scores = [cognitive_load, domain_specificity, reasoning_depth, creativity_required]
         score_variance = np.var(scores)
         confidence = max(0.3, 1.0 - score_variance)
         
-        # Map to complexity levels
         if overall_score < 0.25:
             complexity = QueryComplexity.SIMPLE
         elif overall_score < 0.5:
@@ -381,7 +362,6 @@ class SmartModelSelector:
     
     def __init__(self):
         self.model_capabilities = {
-            # OLLAMA MODELS
             "qwen2.5:14b": ModelCapabilities(
                 name="qwen2.5:14b",
                 specializations=[QueryDomain.REASONING, QueryDomain.ANALYSIS],
@@ -467,7 +447,6 @@ class SmartModelSelector:
                 reliability_score=0.9
             ),
             
-            # TOGETHER AI MODELS
             "Qwen/Qwen2.5-72B-Instruct-Turbo": ModelCapabilities(
                 name="Qwen/Qwen2.5-72B-Instruct-Turbo",
                 specializations=[QueryDomain.REASONING, QueryDomain.ANALYSIS],
@@ -564,7 +543,7 @@ class SmartModelSelector:
             target_count = 3
         elif complexity_metrics.overall_complexity == QueryComplexity.COMPLEX:
             target_count = 4
-        else:  # EXPERT
+        else:  
             target_count = 5
         
         model_scores = {}
@@ -574,38 +553,30 @@ class SmartModelSelector:
             if model_name not in self.model_capabilities:
                 logger.warning(f"Unknown model in capabilities: {model_name}")
                 continue
-            
             model = self.model_capabilities[model_name]
             score = 0.0
-            
-
             domain_score = model.performance_scores.get(target_domain, 0.5)
             score += domain_score * 0.4
-            
-
             score += model.reliability_score * 0.3
             
 
             if target_domain in model.specializations:
                 score += 0.2
             
-
             max_usage = max(self.model_usage_count.values()) if self.model_usage_count.values() else 1
             usage_penalty = self.model_usage_count[model_name] / max_usage if max_usage > 0 else 0
             score += (1 - usage_penalty) * 0.1
             
             model_scores[model_name] = score
         
-        # Fallback if no models found
+
         if not model_scores:
             logger.error(f" No models found in capabilities for: {available_models}")
             return available_models[:target_count]
         
-        # Select top models
         sorted_models = sorted(model_scores.keys(), key=lambda x: model_scores[x], reverse=True)
         selected_models = sorted_models[:target_count]
         
-        # Update usage tracking
         for model in selected_models:
             self.model_usage_count[model] += 1
         
@@ -667,7 +638,6 @@ class SemanticSimilarityEngine:
 
         key_phrases = []
         
-        # Capitalized sequences
         words = content.split()
         for i, word in enumerate(words):
             if word[0].isupper() and len(word) > 3:
@@ -707,19 +677,14 @@ class SemanticSimilarityEngine:
         if meta1.content_hash == meta2.content_hash:
             return 1.0
         
-        # Word overlap similarity
         word_overlap = self._jaccard_similarity(meta1.unique_words, meta2.unique_words)
         
-        # Key phrase similarity
         phrase_sim = self._phrase_similarity(meta1.key_phrases, meta2.key_phrases)
         
-        # Domain similarity
         domain_sim = self._domain_similarity(meta1.domain_indicators, meta2.domain_indicators)
         
-        # Structural similarity
         structural_sim = self._structural_similarity(meta1, meta2)
         
-        # Weighted combination
         overall_similarity = (
             word_overlap * 0.4 +
             phrase_sim * 0.3 +
@@ -784,11 +749,8 @@ class EnhancedSemanticCache:
         self.ttl = timedelta(hours=ttl_hours)
         self.semantic_engine = SemanticSimilarityEngine()
         self.complexity_assessor = AdvancedComplexityAssessor()
-        
-        # Semantic similarity threshold for cache hits
         self.semantic_threshold = 0.85
         
-        # Time-sensitive patterns
         self.time_sensitive_patterns = [
             r'\b(today|now|current|latest|recent|this week|this month)\b',
             r'\b(news|weather|stock|price|rate)\b',
@@ -801,14 +763,12 @@ class EnhancedSemanticCache:
     
     def _generate_semantic_hash(self, query: str, complexity: ComplexityMetrics) -> str:
 
-        # Extract meaningful words
         words = self.semantic_engine._extract_meaningful_words(query)
         
-        # Create semantic signature
         semantic_features = [
             complexity.domain.value,
             complexity.overall_complexity.value,
-            str(sorted(words[:10]))  # Top 10 meaningful words
+            str(sorted(words[:10]))  
         ]
         
         semantic_string = '|'.join(semantic_features)
@@ -835,35 +795,28 @@ class EnhancedSemanticCache:
 
         if len(self.cache) <= self.max_size:
             return
-        
-        # Sort by access count and last accessed time
+
+
         sorted_entries = sorted(
             self.cache.items(),
             key=lambda x: (x[1].access_count, x[1].last_accessed or x[1].timestamp)
         )
         
-        # Remove 10% of least used entries
         evict_count = max(1, len(self.cache) // 10)
         for i in range(evict_count):
             key = sorted_entries[i][0]
             del self.cache[key]
     
     def get(self, query: str) -> Optional[Tuple[str, Any]]:
-
         
-        # Clean up expired entries
         self._cleanup_expired()
-        
-        # Check if query is time-sensitive
         if self._is_time_sensitive(query):
             return None
         
-        # Generate keys
         cache_key = self._generate_cache_key(query)
         complexity = self.complexity_assessor.assess_complexity(query)
         semantic_hash = self._generate_semantic_hash(query, complexity)
         
-        # Exact match first
         if cache_key in self.cache:
             entry = self.cache[cache_key]
             entry.access_count += 1
@@ -871,25 +824,20 @@ class EnhancedSemanticCache:
             logger.info(f"🎯 Exact cache hit for query")
             return entry.response, entry.metrics
         
-        # Semantic similarity search
         for entry in self.cache.values():
-            # Skip if different complexity level
             if entry.query_complexity.overall_complexity != complexity.overall_complexity:
                 continue
             
-            # Check semantic hash similarity
             if entry.semantic_hash == semantic_hash:
                 entry.access_count += 1
                 entry.last_accessed = datetime.now()
                 logger.info(f"🎯 Semantic cache hit (hash match)")
                 return entry.response, entry.metrics
         
-        # Detailed semantic similarity check for near misses
         query_words = set(self.semantic_engine._extract_meaningful_words(query))
         
         for entry in self.cache.values():
             if entry.query_complexity.domain == complexity.domain:
-                # Extract words from cached query (approximate)
                 cached_words = set(entry.semantic_hash.split('|')[-1].strip('[]').replace("'", "").split(', ')[:10])
                 
                 if query_words and cached_words:
@@ -905,17 +853,13 @@ class EnhancedSemanticCache:
     
     def put(self, query: str, response: str, metrics: Any):
 
-        
-        # Don't cache time-sensitive queries
         if self._is_time_sensitive(query):
             return
         
-        # Generate keys and metadata
         cache_key = self._generate_cache_key(query)
         complexity = self.complexity_assessor.assess_complexity(query)
         semantic_hash = self._generate_semantic_hash(query, complexity)
         
-        # Create cache entry
         entry = CacheEntry(
             query_hash=cache_key,
             semantic_hash=semantic_hash,
@@ -927,10 +871,8 @@ class EnhancedSemanticCache:
             last_accessed=datetime.now()
         )
         
-        # Store in cache
         self.cache[cache_key] = entry
         
-        # Maintain cache size
         self._evict_least_used()
         
         logger.info(f"💾 Cached response for {complexity.domain.value} query ({complexity.overall_complexity.value})")
@@ -1039,13 +981,10 @@ class EnhancedMoACore:
         self.ttft_tracker = TTFTTracker()
         self.provider = None
         
-        # Enhanced components
         self.complexity_assessor = AdvancedComplexityAssessor()
         self.model_selector = SmartModelSelector()
         self.semantic_engine = SemanticSimilarityEngine()
         self.cache = EnhancedSemanticCache()
-        
-        # Layer-specific prompts
         self.layer_aggregation_prompt = """You have been provided with a set of responses from various models to the user query. Your task is to synthesize these responses into a single, higher-quality response. Critically evaluate the information provided, recognizing that some may be biased or incorrect. Your response should offer a refined, accurate, and comprehensive reply.
 
 Responses from previous layer:"""
@@ -1055,16 +994,16 @@ Responses from previous layer:"""
 Responses from models:"""
     
     async def initialize(self):
-        """Initialize provider"""
+
         self.provider = await ProviderInterface.create(self.config.provider)
     
     async def cleanup(self):
-        """Cleanup resources"""
+
         if self.provider:
             await self.provider.cleanup()
     
     async def _generate_proposer_response(self, model: str, prompt: str, temperature: float) -> str:
-        """Generate single proposer response"""
+
         messages = [{"role": "user", "content": prompt}]
         
         response = await self.provider.generate(
@@ -1076,7 +1015,7 @@ Responses from models:"""
         return response
     
     async def _generate_layer_response(self, model: str, prompt: str, system_prompt: str = None) -> str:
-        """Generate response for any layer"""
+
         messages = []
         if system_prompt:
             messages.append({"role": "system", "content": system_prompt})
@@ -1091,7 +1030,7 @@ Responses from models:"""
         return response
     
     def _create_layer_prompt(self, previous_responses: List[str], user_prompt: str, is_final_layer: bool = False) -> str:
-        """Create prompt for aggregation layers"""
+
         
         if is_final_layer:
             aggregation_prompt = self.final_aggregation_prompt + "\n\n"
@@ -1107,9 +1046,9 @@ Responses from models:"""
     
     async def _execute_layer(self, layer_idx: int, models: List[str], input_prompt: str, 
                            previous_responses: List[str] = None, optimization_type: str = "baseline") -> List[str]:
-        """Execute a single layer of MoA"""
+
         
-        logger.info(f"🔄 Executing Layer {layer_idx + 1}/{self.config.layers}")
+        logger.info(f"Executing Layer {layer_idx + 1}/{self.config.layers}")
         
         is_final_layer = (layer_idx == self.config.layers - 1)
         
@@ -1154,7 +1093,6 @@ Responses from models:"""
                 
                 return responses
             else:
-                # Standard parallel execution
                 responses = await asyncio.gather(*tasks, return_exceptions=True)
                 return [r for r in responses if isinstance(r, str) and r.strip()]
 
@@ -1163,18 +1101,15 @@ Responses from models:"""
         self.ttft_tracker.reset()
         self.ttft_tracker.start()
         
-        logger.info(f"🚀 Running baseline MoA with {self.config.layers} layers")
+        logger.info(f"Running baseline MoA with {self.config.layers} layers")
         
         current_responses = []
         models_used_per_layer = []
         
-        # Execute all layers sequentially
         for layer_idx in range(self.config.layers):
             if layer_idx == self.config.layers - 1:
-                # Final layer: Single aggregator
                 models = [self.config.aggregator_model]
             else:
-                # All other layers: All models
                 models = self.config.traditional_proposers
             
             layer_responses = await self._execute_layer(
@@ -1211,19 +1146,18 @@ Responses from models:"""
             data_integrity=total_models_used / total_possible if total_possible > 0 else 0
         )
         
-        logger.info(f"🎯 Baseline {self.config.layers}-Layer MoA TTFT: {metrics.ttft:.3f}s")
+        logger.info(f"Baseline {self.config.layers}-Layer MoA TTFT: {metrics.ttft:.3f}s")
         return final_response, metrics
     
     async def run_smart_query_routing(self, user_prompt: str) -> Tuple[str, EnhancedMoAMetrics]:
         self.ttft_tracker.reset()
         self.ttft_tracker.start()
         
-        logger.info(f"🚀 Running smart query routing with {self.config.layers} layers")
+        logger.info(f"Running smart query routing with {self.config.layers} layers")
         
         current_responses = []
         models_used_per_layer = []
         
-        # Execute all layers
         for layer_idx in range(self.config.layers):
             if layer_idx == 0:
                 prompt_for_layer = user_prompt
@@ -1232,15 +1166,13 @@ Responses from models:"""
                 prompt_for_layer = self._create_layer_prompt(current_responses, user_prompt, is_final_layer)
             
             if layer_idx == self.config.layers - 1:
-                # Final layer: Single aggregator
                 models = [self.config.aggregator_model]
             else:
-                # Select models for non-final layers
                 complexity_metrics = self.complexity_assessor.assess_complexity(prompt_for_layer)
                 models = self.model_selector.select_optimal_models(
                     complexity_metrics, self.config.traditional_proposers
                 )
-                logger.info(f"🎯 Selected {len(models)} models for Layer {layer_idx + 1}: {models}")
+                logger.info(f" Selected {len(models)} models for Layer {layer_idx + 1}: {models}")
             
             layer_responses = await self._execute_layer(
                 layer_idx, models, user_prompt, current_responses if layer_idx > 0 else None, optimization_type="smart_routing"
@@ -1252,7 +1184,6 @@ Responses from models:"""
             if not current_responses:
                 break
         
-        # ⚡ TTFT MARKED AFTER ALL LAYERS COMPLETE
         if current_responses:
             final_response = current_responses[0]
             if not self.ttft_tracker.first_token_time:
@@ -1281,13 +1212,12 @@ Responses from models:"""
         self.ttft_tracker.reset()
         self.ttft_tracker.start()
         
-        logger.info(f"🚀 Running streaming incremental aggregation with {self.config.layers} layers")
+        logger.info(f"Running streaming incremental aggregation with {self.config.layers} layers")
         
         current_responses = []
         models_used_per_layer = []
         streaming_updates = 0
         
-        # Execute layers with streaming optimizations
         for layer_idx in range(self.config.layers):
             if layer_idx == self.config.layers - 1:
                 models = [self.config.aggregator_model]
@@ -1308,7 +1238,6 @@ Responses from models:"""
             if not current_responses:
                 break
         
-        # ⚡ TTFT MARKED AFTER ALL LAYERS COMPLETE
         if current_responses:
             final_response = current_responses[0]
             if not self.ttft_tracker.first_token_time:
@@ -1339,7 +1268,7 @@ Responses from models:"""
         self.ttft_tracker.reset()
         self.ttft_tracker.start()
         
-        logger.info(f"🚀 Running enhanced caching with {self.config.layers} layers")
+        logger.info(f" Running enhanced caching with {self.config.layers} layers")
         
         current_responses = []
         models_used_per_layer = []
@@ -1358,7 +1287,7 @@ Responses from models:"""
                 cached_response, _ = cached_result
                 layer_responses = json.loads(cached_response)
                 cache_hits += 1
-                logger.info(f"🎯 Cache hit for Layer {layer_idx + 1}")
+                logger.info(f"Cache hit for Layer {layer_idx + 1}")
             else:
                 if layer_idx == self.config.layers - 1:
                     models = [self.config.aggregator_model]
@@ -1369,7 +1298,7 @@ Responses from models:"""
                     layer_idx, models, user_prompt, current_responses if layer_idx > 0 else None, optimization_type="enhanced_caching"
                 )
                 self.cache.put(input_key, json.dumps(sorted(layer_responses)), None)
-                logger.info(f"💾 Cache miss for Layer {layer_idx + 1} - cached new response")
+                logger.info(f"Cache miss for Layer {layer_idx + 1} - cached new response")
             
             current_responses = layer_responses
             models_used_per_layer.append(len(layer_responses))
@@ -1405,7 +1334,7 @@ Responses from models:"""
         self.ttft_tracker.reset()
         self.ttft_tracker.start()
         
-        logger.info(f"🚀 Running streaming semantic dedup with {self.config.layers} layers")
+        logger.info(f"Running streaming semantic dedup with {self.config.layers} layers")
         
         current_responses = []
         models_used_per_layer = []
@@ -1414,7 +1343,6 @@ Responses from models:"""
         
         for layer_idx in range(self.config.layers):
             if layer_idx == self.config.layers - 1:
-                # Final layer
                 layer_responses = await self._execute_layer(
                     layer_idx, [self.config.aggregator_model], user_prompt, current_responses, optimization_type="semantic_dedup"
                 )
@@ -1636,9 +1564,8 @@ class EnhancedMoAOptimizationSystem:
                     "layers_executed": metrics.layers_executed
                 }
                 
-                # Test caching second run
                 if optimization == OptimizationType.ENHANCED_CACHING:
-                    print(f"🧪 Testing {optimization.value}_second_run...")
+                    print(f" Testing {optimization.value}_second_run...")
                     response2, metrics2 = await self.run_with_optimization(test_query, optimization)
                     results[f"{optimization.value}_second_run"] = {
                         "ttft": metrics2.ttft,
@@ -1657,10 +1584,9 @@ class EnhancedMoAOptimizationSystem:
                     "layers_executed": 0
                 }
             
-            # Small delay between tests
+
             await asyncio.sleep(1)
         
-        # Display results
         print(f"\n📈 Enhanced {self.config.layers}-Layer MoA Benchmark Results:")
         print("Optimization                          TTFT (s)     Layers  Data Integrity  Features")
         print("-" * 95)
@@ -1704,13 +1630,11 @@ class EnhancedMoAOptimizationSystem:
 
 
 async def main():
-    """Main execution function"""
     
-    # Select provider
     provider_choice = input("Select provider (together/ollama): ").lower()
     
     if provider_choice == "ollama":
-        print("📝 Make sure Ollama is running: ollama serve")
+        print(" Make sure Ollama is running: ollama serve")
         provider = Provider.OLLAMA
         
         config = MoAConfig(
@@ -1745,19 +1669,18 @@ async def main():
             max_tokens=512
         )
     
-    # Initialize enhanced system
+
     system = EnhancedMoAOptimizationSystem(config)
     
     try:
         await system.initialize()
         
-        # Run comprehensive benchmark
         results = await system.benchmark_all_optimizations()
         
         print(f"\n NOW YOUR TTFT MEASUREMENTS REPRESENT:")
-        print(f"   ⚡ Complete {config.layers}-layer iterative refinement process")
-        print(f"   ⚡ Time from start until Layer {config.layers} produces final output")
-        print(f"   ⚡ Proper implementation matching original MoA paper methodology")
+        print(f"   Complete {config.layers}-layer iterative refinement process")
+        print(f"   Time from start until Layer {config.layers} produces final output")
+        print(f"   Proper implementation matching original MoA paper methodology")
         
     except Exception as e:
         logger.error(f"Error running enhanced system: {e}")

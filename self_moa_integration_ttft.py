@@ -13,7 +13,7 @@ import random
 import argparse
 from datetime import datetime
 
-# Configure logging
+
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
@@ -80,7 +80,7 @@ class TTFTTracker:
     
     def mark_first_token(self):
         """Mark when the first token is generated"""
-        if self.first_token_time is None:  # Only mark first time
+        if self.first_token_time is None:  
             self.first_token_time = time.time()
         return self.first_token_time
     
@@ -125,16 +125,7 @@ class TTFTTracker:
 
 
 class SelfMoA:
-    """
-    Self-Mixture-of-Agents implementation based on the research paper.
-    Key insights from the paper:
-    1. Uses multiple outputs from a single high-performing model
-    2. Often outperforms Mixed-MoA due to better quality-diversity trade-off
-    3. Can use task-specific models as both proposer and aggregator
-    4. Sequential version (Self-MoA-Seq) for handling large numbers of outputs
-    5. Quality is more important than diversity in MoA performance
-    6. Self-MoA achieves 6.6% improvement over Mixed-MoA on AlpacaEval 2.0
-    """
+
     
     def __init__(
         self, 
@@ -547,7 +538,7 @@ class SelfMoA:
         
         first_token_seen = False
         
-        # Process first chunk of each result
+
         if isinstance(results[0], dict):
             first_chunk_results = []
             for result in results:
@@ -609,7 +600,7 @@ class SelfMoA:
         
         return await self.standard_aggregation(windowed_results)
 
-# Utility functions for benchmarking and comparison
+
 async def run_self_moa_example():
     """Simple example of running Self-MoA"""
     client = Together(api_key=os.environ.get("TOGETHER_API_KEY"))
@@ -618,7 +609,7 @@ async def run_self_moa_example():
     user_prompt = "What are the key differences between machine learning and artificial intelligence?"
     aggregator_system_prompt = """You have been provided with multiple responses to the user's question. Your task is to synthesize these responses into a single, comprehensive, and high-quality answer."""
     
-    # Use a good model that's available on Together
+
     best_model = "meta-llama/Llama-3.3-70B-Instruct-Turbo"
     
     self_moa = SelfMoA(
@@ -650,7 +641,7 @@ async def benchmark_self_moa_vs_moa():
     user_prompt = "Explain the benefits and challenges of renewable energy adoption in developing countries."
     aggregator_system_prompt = """You have been provided with multiple responses to the user's question. Your task is to synthesize these responses into a single, comprehensive, and high-quality answer. Critically evaluate the information provided, recognizing that some may be biased or incorrect. Your response should offer a refined, accurate, and comprehensive reply."""
     
-    # Available models on Together
+
     best_model = "meta-llama/Llama-3.3-70B-Instruct-Turbo"
     reference_models = [
         "meta-llama/Llama-3.3-70B-Instruct-Turbo",
@@ -708,7 +699,7 @@ async def benchmark_self_moa_vs_moa():
     
     for config_name, config_data in configurations.items():
         print(f"\n{'='*60}")
-        print(f"🧪 Testing: {config_name}")
+        print(f" Testing: {config_name}")
         print('='*60)
         
         try:
@@ -720,7 +711,7 @@ async def benchmark_self_moa_vs_moa():
                     async_client=async_client,
                     **config_data["params"]
                 )
-            else:  # MoA
+            else:  
                 moa = MoA(
                     user_prompt=user_prompt,
                     aggregator_system_prompt=aggregator_system_prompt,
@@ -737,7 +728,7 @@ async def benchmark_self_moa_vs_moa():
                 "success": True
             }
             
-            print(f"\n✅ {config_name} completed!")
+            print(f"\n {config_name} completed!")
             print(f"   TTFT: {ttft:.4f} seconds")
             print(f"   Response length: {len(response)} characters")
             
@@ -747,13 +738,13 @@ async def benchmark_self_moa_vs_moa():
                 "error": str(e),
                 "success": False
             }
-            print(f"\n❌ {config_name} failed: {e}")
+            print(f"\n {config_name} failed: {e}")
         
         await asyncio.sleep(3)
     
     # Print summary
     print(f"\n{'='*80}")
-    print("📊 BENCHMARK RESULTS SUMMARY")
+    print(" BENCHMARK RESULTS SUMMARY")
     print('='*80)
     
     successful_results = {k: v for k, v in results.items() if v.get("success", False)}
@@ -766,7 +757,6 @@ async def benchmark_self_moa_vs_moa():
         for config_name, data in successful_results.items():
             print(f"   {config_name:20}: {data['ttft']:.4f}s")
         
-        # Calculate improvements
         if "Traditional MoA" in successful_results and "Self-MoA Sequential" in successful_results:
             traditional_ttft = successful_results["Traditional MoA"]["ttft"]
             self_moa_ttft = successful_results["Self-MoA Sequential"]["ttft"]
@@ -804,7 +794,6 @@ class MoA:
         self.use_sliding_window = use_sliding_window
         self.window_size = window_size
         
-        # Initialize TTFT tracker
         self.ttft_tracker = TTFTTracker()
     
     def get_final_system_prompt(self, system_prompt, results):
@@ -900,7 +889,6 @@ class MoA:
         
         logger.info(f"Starting Traditional MoA with {len(self.reference_models)} models")
         
-        # First layer of proposers
         self.ttft_tracker.mark_layer_start(0)
         tasks = []
         for idx, model in enumerate(self.reference_models):
@@ -909,7 +897,6 @@ class MoA:
         
         results = await asyncio.gather(*tasks)
         
-        # Intermediate layers
         for layer_idx in range(1, self.layers - 1):
             self.ttft_tracker.mark_layer_start(layer_idx)
             tasks = []
@@ -919,7 +906,6 @@ class MoA:
             
             results = await asyncio.gather(*tasks)
         
-        # Final aggregation
         self.ttft_tracker.mark_layer_start(self.layers - 1)
         final_response = await self.standard_aggregation(results)
         
@@ -986,13 +972,13 @@ Responses:"""
     )
     
     print("="*80)
-    print("🧠 SELF-MOA RESPONSE")
+    print(" SELF-MOA RESPONSE")
     print("="*80)
     
     response, ttft = await self_moa.run()
     
     print("\n" + "="*80)
-    print(f"⏱️ Self-MoA TTFT: {ttft:.4f} seconds")
+    print(f" Self-MoA TTFT: {ttft:.4f} seconds")
     print("="*80)
     
     return response, ttft
@@ -1000,12 +986,12 @@ Responses:"""
 
 async def run_traditional_moa_benchmark(args, client, async_client):
     """Run Traditional MoA benchmark"""
-    # Define reference models for traditional MoA
+
     reference_models = [
         "meta-llama/Llama-3.3-70B-Instruct-Turbo",
         "Qwen/Qwen2.5-72B-Instruct-Turbo",
         "deepseek-ai/DeepSeek-V3",
-         "meta-llama/Llama-3.2-3B-Instruct-Turbo"  # ← Use this instead
+         "meta-llama/Llama-3.2-3B-Instruct-Turbo"  
     ]
     
     aggregator_system_prompt = """You have been provided with responses from various models to the latest user query. Your task is to synthesize these responses into a single, high-quality response. Critically evaluate the information provided, recognizing that some may be biased or incorrect. Your response should offer a refined, accurate, and comprehensive reply. Ensure your response is well-structured, coherent, and adheres to the highest standards of accuracy and reliability.
@@ -1039,21 +1025,21 @@ Responses from models:"""
 
 async def run_comparison_benchmark(args, client, async_client):
     """Run both Self-MoA and Traditional MoA for comparison"""
-    print("🔬 RUNNING COMPARATIVE BENCHMARK: Self-MoA vs Traditional MoA")
+    print(" RUNNING COMPARATIVE BENCHMARK: Self-MoA vs Traditional MoA")
     print("This demonstrates the key finding from the paper that Self-MoA often outperforms Mixed-MoA")
     print("="*100)
     
-    # Run Self-MoA
+
     self_moa_response, self_moa_ttft = await run_self_moa_benchmark(args, client, async_client)
     
     print("\n\n")
     
-    # Run Traditional MoA
+
     traditional_moa_response, traditional_moa_ttft = await run_traditional_moa_benchmark(args, client, async_client)
     
-    # Comparison summary
+
     print("\n" + "="*100)
-    print("📊 BENCHMARK RESULTS SUMMARY")
+    print(" BENCHMARK RESULTS SUMMARY")
     print("="*100)
     print(f"Self-MoA TTFT:      {self_moa_ttft:.4f}s")
     print(f"Traditional MoA TTFT: {traditional_moa_ttft:.4f}s")
@@ -1070,7 +1056,6 @@ async def run_comparison_benchmark(args, client, async_client):
 async def main():
     args = parse_args()
     
-    # Initialize Together AI clients
     api_key = os.getenv("TOGETHER_API_KEY")
     if not api_key:
         raise ValueError("Please set TOGETHER_API_KEY environment variable")

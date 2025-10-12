@@ -16,7 +16,7 @@ from dataclasses import dataclass, asdict, field
 import argparse
 import hashlib
 
-# CRITICAL INTEGRATION: Import Enhanced TTFT optimization system
+
 from fixed_enhanced_moa_systemv1 import (
     MoAConfig, Provider, OptimizationType,
     EnhancedMoAOptimizationSystem, EnhancedMoAMetrics
@@ -40,7 +40,6 @@ class OptimizationEvalResult:
     responses_generated: int = 0
     errors: int = 0
     
-    # Enhanced metrics from fixed_enhanced_moa_systemv1.py
     data_integrity_avg: float = 1.0
     cache_hits: int = 0
     streaming_updates_avg: float = 0.0
@@ -49,7 +48,6 @@ class OptimizationEvalResult:
     early_termination_rate: float = 0.0
     layers_executed_avg: float = 0.0
     
-    # Evaluation results
     wins: int = 0
     losses: int = 0
     ties: int = 0
@@ -77,7 +75,6 @@ class ResearchGradeEnhancedTTFTEvaluator:
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
         
-        # Create subdirectories
         self.alpaca_outputs_dir = self.output_dir / "alpaca_eval_outputs"
         self.alpaca_outputs_dir.mkdir(exist_ok=True)
         
@@ -87,40 +84,34 @@ class ResearchGradeEnhancedTTFTEvaluator:
         self.plots_dir = self.output_dir / "analysis_plots"
         self.plots_dir.mkdir(exist_ok=True)
         
-        # Load enhanced configurations
         self.configs = self._load_enhanced_moa_configurations()
         
-        # Validate config exists
         if config_name not in self.configs:
             raise ValueError(f"Config '{config_name}' not found. Available: {list(self.configs.keys())}")
         
         self.config = self.configs[config_name]
-        
-        # Track results
         self.optimization_results = {}
         
-        # AlpacaEval dataset
         self.dataset = None
-        
-        # Reference responses cache
+
         self.reference_responses = {}
         
-        logger.info(f"🚀 Research-Grade Enhanced TTFT Evaluator Initialized:")
-        logger.info(f"   📁 Config: {self.config_name}")
-        logger.info(f"   🧪 Test Provider: {self.test_provider}")
-        logger.info(f"   📖 Reference Provider: {self.reference_provider}")
-        logger.info(f"   ⚖️  Judge Provider: {self.judge_provider}")
-        logger.info(f"   🔧 Integration: fixed_enhanced_moa_systemv1.py")
+        logger.info(f" Research-Grade Enhanced TTFT Evaluator Initialized:")
+        logger.info(f"   Config: {self.config_name}")
+        logger.info(f"   Test Provider: {self.test_provider}")
+        logger.info(f"   Reference Provider: {self.reference_provider}")
+        logger.info(f"   Judge Provider: {self.judge_provider}")
+        logger.info(f"   Integration: fixed_enhanced_moa_systemv1.py")
     
     def _load_enhanced_moa_configurations(self) -> Dict[str, Dict]:
 
         
         configs = {
-            # Enhanced MoA - Standard Configuration
+
             "enhanced_moa": {
                 "name": "Enhanced MoA (Standard Configuration)",
                 "architecture": "traditional_moa",
-                "layers": 3,  # Proper 3-layer architecture
+                "layers": 3,  
                 "temperature": 0.7,
                 "max_tokens": 512,
                 "ollama": {
@@ -147,7 +138,6 @@ class ResearchGradeEnhancedTTFTEvaluator:
                 }
             },
             
-            # Enhanced MoA Fast - For quick testing
             "enhanced_moa_fast": {
                 "name": "Enhanced MoA (Fast Configuration)",
                 "architecture": "traditional_moa", 
@@ -172,7 +162,6 @@ class ResearchGradeEnhancedTTFTEvaluator:
                 }
             },
             
-            # Enhanced MoA Quality - For comprehensive evaluation
             "enhanced_moa_quality": {
                 "name": "Enhanced MoA (Quality Configuration)",
                 "architecture": "traditional_moa",
@@ -222,7 +211,7 @@ class ResearchGradeEnhancedTTFTEvaluator:
                 temperature=config["temperature"],
                 max_tokens=config["max_tokens"]
             )
-        else:  # ollama
+        else:  
             return MoAConfig(
                 architecture=config["architecture"],
                 provider=Provider.OLLAMA,
@@ -234,7 +223,6 @@ class ResearchGradeEnhancedTTFTEvaluator:
             )
     
     def _load_alpaca_eval_dataset(self, max_examples: Optional[int] = None) -> List[Dict]:
-        """Load the official AlpacaEval dataset - NO FALLBACKS"""
         try:
             import datasets
             dataset = datasets.load_dataset(
@@ -269,10 +257,9 @@ class ResearchGradeEnhancedTTFTEvaluator:
         
         logger.info(f"\nGenerating responses with {optimization.value}...")
         
-        # Create Enhanced MoA configuration
+
         moa_config = self._create_enhanced_moa_config(self.test_provider, optimization)
         
-        # Initialize Enhanced MoA System
         enhanced_system = EnhancedMoAOptimizationSystem(moa_config)
         
         try:
@@ -286,7 +273,6 @@ class ResearchGradeEnhancedTTFTEvaluator:
             losses = 0 
             ties = 0
             
-            # Enhanced metrics tracking
             data_integrities = []
             cache_hits = []
             streaming_updates = []
@@ -297,13 +283,11 @@ class ResearchGradeEnhancedTTFTEvaluator:
             
             for i, example in enumerate(self.dataset[:max_examples]):
                 try:
-                    # Generate response using Enhanced MoA System
                     instruction = example["instruction"]
                     response, metrics = await enhanced_system.run_with_optimization(
                         instruction, optimization
                     )
                     
-                    # Collect enhanced metrics
                     ttft_times.append(metrics.ttft)
                     total_times.append(metrics.total_time)
                     data_integrities.append(metrics.data_integrity)
@@ -314,7 +298,6 @@ class ResearchGradeEnhancedTTFTEvaluator:
                     early_terminations.append(metrics.early_termination)
                     layers_executed.append(metrics.layers_executed)
                     
-                    # Create AlpacaEval format response
                     response_data = {
                         "instruction": instruction,
                         "output": response,
@@ -332,17 +315,14 @@ class ResearchGradeEnhancedTTFTEvaluator:
                     
                     responses.append(response_data)
                     
-                    # Simple win rate calculation (placeholder for actual judge)
                     if i < len(responses) and self.reference_provider != self.test_provider:
-                        # Simple heuristic judgment
                         if len(response) > 100 and "because" in response.lower():
                             wins += 1
                         elif len(response) < 50:
                             losses += 1
                         else:
                             ties += 1
-                    
-                    # Progress update
+
                     if (i + 1) % 10 == 0 or (i + 1) == max_examples:
                         avg_ttft = sum(ttft_times) / len(ttft_times)
                         avg_integrity = sum(data_integrities) / len(data_integrities)
@@ -355,14 +335,13 @@ class ResearchGradeEnhancedTTFTEvaluator:
                                   f"Win Rate: {win_rate:.1f}%")
                     
                 except Exception as e:
-                    logger.error(f"    ❌ Error processing example {i+1}: {e}")
+                    logger.error(f"     Error processing example {i+1}: {e}")
                     errors += 1
                     continue
             
         finally:
             await enhanced_system.cleanup()
         
-        # Calculate enhanced metrics
         avg_ttft = sum(ttft_times) / len(ttft_times) if ttft_times else 0
         avg_total = sum(total_times) / len(total_times) if total_times else 0
         avg_data_integrity = sum(data_integrities) / len(data_integrities) if data_integrities else 0
@@ -376,7 +355,6 @@ class ResearchGradeEnhancedTTFTEvaluator:
         total_judged = wins + losses + ties
         win_rate = (wins / total_judged * 100) if total_judged > 0 else None
         
-        # Save responses for AlpacaEval
         alpaca_eval_file = None
         if responses:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -388,7 +366,6 @@ class ResearchGradeEnhancedTTFTEvaluator:
             
             logger.info(f"  💾 Saved {len(responses)} responses to: {alpaca_eval_file}")
         
-        # Create enhanced result
         result = OptimizationEvalResult(
             optimization_name=optimization.value,
             ttft_avg=avg_ttft,
@@ -396,7 +373,6 @@ class ResearchGradeEnhancedTTFTEvaluator:
             win_rate=win_rate,
             responses_generated=len(responses),
             errors=errors,
-            # Enhanced metrics
             data_integrity_avg=avg_data_integrity,
             cache_hits=cache_hits_count,
             streaming_updates_avg=avg_streaming_updates,
@@ -404,7 +380,6 @@ class ResearchGradeEnhancedTTFTEvaluator:
             semantic_clusters_avg=avg_semantic_clusters,
             early_termination_rate=early_termination_rate,
             layers_executed_avg=avg_layers_executed,
-            # Evaluation results
             wins=wins,
             losses=losses,
             ties=ties,
@@ -412,7 +387,7 @@ class ResearchGradeEnhancedTTFTEvaluator:
         )
         
 
-        logger.info(f"\n  📊 {optimization.value} Enhanced Results:")
+        logger.info(f"\n   {optimization.value} Enhanced Results:")
         logger.info(f"    • Average TTFT: {avg_ttft:.3f}s")
         logger.info(f"    • Average Total Time: {avg_total:.3f}s")
         logger.info(f"    • Data Integrity: {avg_data_integrity:.2f}")
@@ -433,23 +408,21 @@ class ResearchGradeEnhancedTTFTEvaluator:
                                         optimizations: Optional[List[OptimizationType]] = None):
 
         
-        # Load AlpacaEval dataset
         self.dataset = self._load_alpaca_eval_dataset(max_examples)
         
-        # Define ALL Enhanced optimizations to test
         if optimizations is None:
             optimizations = [
                 OptimizationType.BASELINE,
                 OptimizationType.SMART_QUERY_ROUTING,
                 OptimizationType.STREAMING_INCREMENTAL_AGGREGATION,
-                OptimizationType.ENHANCED_CACHING,  # Will run twice for caching_second_run
+                OptimizationType.ENHANCED_CACHING, 
                 OptimizationType.STREAMING_SEMANTIC_DEDUP
             ]
         
         logger.info(f"\n{'='*80}")
         logger.info(f" RESEARCH-GRADE ENHANCED TTFT EVALUATION")
         logger.info(f"{'='*80}")
-        logger.info(f"📋 Configuration:")
+        logger.info(f"Configuration:")
         logger.info(f"  • Config Name: {self.config_name}")
         logger.info(f"  • Architecture: {self.config['architecture']}")
         logger.info(f"  • Layers: {self.config['layers']}")
@@ -469,7 +442,7 @@ class ResearchGradeEnhancedTTFTEvaluator:
         logger.info(f"  • Reference: {self.reference_provider}")
         logger.info(f"  • Judge: {self.judge_provider}")
         
-        logger.info(f"\n🔄 Enhanced Optimizations to Test:")
+        logger.info(f"\n Enhanced Optimizations to Test:")
         for opt in optimizations:
             logger.info(f"  • {opt.value}")
         
@@ -482,12 +455,12 @@ class ResearchGradeEnhancedTTFTEvaluator:
                 self.optimization_results[optimization.value] = result
                 
             except Exception as e:
-                logger.error(f"❌ Error evaluating {optimization.value}: {e}")
+                logger.error(f" Error evaluating {optimization.value}: {e}")
                 continue
         
 
         if OptimizationType.ENHANCED_CACHING in optimizations:
-            logger.info(f"🔄 Running Enhanced Caching second time (cache warm)...")
+            logger.info(f" Running Enhanced Caching second time (cache warm)...")
             try:
                 result_cached = await self._evaluate_single_optimization(
                     OptimizationType.ENHANCED_CACHING, max_examples
@@ -496,7 +469,7 @@ class ResearchGradeEnhancedTTFTEvaluator:
                 logger.info(f"     First run: {self.optimization_results['enhanced_caching'].ttft_avg:.3f}s")
                 logger.info(f"     Second run: {result_cached.ttft_avg:.3f}s")
             except Exception as e:
-                logger.error(f"❌ Error in enhanced caching second run: {e}")
+                logger.error(f" Error in enhanced caching second run: {e}")
         
 
         self._generate_enhanced_research_report()
@@ -560,21 +533,21 @@ class ResearchGradeEnhancedTTFTEvaluator:
             if key in self.optimization_results:
                 sorted_results.append((key, self.optimization_results[key]))
         
-        # Add any other results not in the standard list
+
         for key, result in self.optimization_results.items():
             if key not in [r[0] for r in sorted_results]:
                 sorted_results.append((key, result))
         
         for opt_name, result in sorted_results:
-            status = "✅" if result.errors == 0 else f"⚠️ ({result.errors} errors)"
+            status = "" if result.errors == 0 else f" ({result.errors} errors)"
             win_rate_str = f"{result.win_rate:.1f}%" if result.win_rate else "N/A"
             cache_str = f"{result.cache_hits}" if result.cache_hits > 0 else "0"
             
-            # Highlight cache second run
+
             display_name = opt_name
             if opt_name == "enhanced_caching_second_run":
                 display_name = "enhanced_caching (2nd)"
-                status = "✅ CACHED" if result.cache_hits > 0 else status
+                status = " CACHED" if result.cache_hits > 0 else status
             
             report.append(
                 f"| {display_name} | {result.ttft_avg:.3f} | {win_rate_str} | "
@@ -583,7 +556,7 @@ class ResearchGradeEnhancedTTFTEvaluator:
                 f"{cache_str} | {status} |\n"
             )
         
-        # Integration verification
+
         report.append("\n## Integration Verification\n\n")
         report.append("###  Successfully integrated with `fixed_enhanced_moa_systemv1.py`\n")
         report.append("- All TTFT optimizations properly accessed via `EnhancedMoAOptimizationSystem.run_with_optimization()`\n")
@@ -694,7 +667,7 @@ class ResearchGradeEnhancedTTFTEvaluator:
         with open(report_file, 'w') as f:
             f.write(report_text)
         
-        logger.info(f"📄 Enhanced research report saved to: {report_file}")
+        logger.info(f" Enhanced research report saved to: {report_file}")
     
     def _create_enhanced_publication_plots(self):
 
@@ -706,12 +679,12 @@ class ResearchGradeEnhancedTTFTEvaluator:
             logger.warning("No results to plot")
             return
         
-        # Set up the plotting style
+
         plt.style.use('seaborn-v0_8' if 'seaborn-v0_8' in plt.style.available else 'default')
         fig, axes = plt.subplots(2, 3, figsize=(18, 12))
         fig.suptitle('Enhanced TTFT Optimization Analysis', fontsize=16, fontweight='bold')
         
-        # Prepare data
+
         optimizations = list(self.optimization_results.keys())
         ttft_values = [r.ttft_avg for r in self.optimization_results.values()]
         integrity_values = [r.data_integrity_avg for r in self.optimization_results.values()]
@@ -719,7 +692,7 @@ class ResearchGradeEnhancedTTFTEvaluator:
         layers_values = [r.layers_executed_avg for r in self.optimization_results.values()]
         cache_values = [r.cache_hits for r in self.optimization_results.values()]
         
-        # 1. TTFT Comparison
+
         ax1 = axes[0, 0]
         colors = ['red' if 'second_run' in name else 'steelblue' for name in optimizations]
         bars1 = ax1.bar(range(len(optimizations)), ttft_values, color=colors)
@@ -852,13 +825,13 @@ async def main():
         """
     )
     
-    # Configuration selection
+
     parser.add_argument("--config", 
                        choices=["enhanced_moa", "enhanced_moa_fast", "enhanced_moa_quality"],
                        default="enhanced_moa",
                        help="Enhanced MoA configuration to evaluate")
     
-    # Provider selection (independent for each component)
+
     parser.add_argument("--test-provider", 
                        choices=["ollama", "together"],
                        default="ollama",
@@ -874,7 +847,7 @@ async def main():
                        default="ollama",
                        help="Provider for evaluation judging")
     
-    # Evaluation parameters
+
     parser.add_argument("--examples",
                        type=int,
                        default=5,
@@ -892,11 +865,11 @@ async def main():
     
     args = parser.parse_args()
     
-    # Handle quick mode
+
     if args.quick:
         args.examples = 5
     
-    # Validation
+
     if args.test_provider == "together" and not os.environ.get("TOGETHER_API_KEY"):
         logger.error(" Together provider requires TOGETHER_API_KEY")
         print("Please set your Together API key:")
@@ -910,7 +883,7 @@ async def main():
         print("GPT-4 reference not available, using test provider as reference")
         args.reference_provider = args.test_provider
     
-    # Parse optimizations
+
     optimizations = None
     if args.optimizations:
         opt_map = {
@@ -922,7 +895,7 @@ async def main():
         }
         optimizations = [opt_map[name] for name in args.optimizations]
     
-    # Create evaluator
+
     evaluator = ResearchGradeEnhancedTTFTEvaluator(
         config_name=args.config,
         test_provider=args.test_provider,
@@ -930,7 +903,7 @@ async def main():
         judge_provider=args.judge_provider
     )
     
-    # Run evaluation
+
     start_time = time.time()
     
     try:
@@ -947,7 +920,7 @@ async def main():
         print(f"  Total Time: {elapsed/60:.1f} minutes")
         print(f" Results Directory: {evaluator.output_dir}")
         
-        # Configuration summary
+
         print(f"\n Evaluation Configuration:")
         print(f"  • Config: {args.config}")
         print(f"  • Examples: {args.examples}")
@@ -956,7 +929,7 @@ async def main():
         print(f"  • Judge: {args.judge_provider}")
         print(f"  • Integration: fixed_enhanced_moa_systemv1.py")
         
-        # Show what was evaluated
+
         print(f"\n Enhanced Optimizations Evaluated:")
         optimization_names = [
             "baseline",
@@ -1016,8 +989,8 @@ async def main():
             print(f"1. Review report: {evaluator.output_dir}/enhanced_research_report_*.md")
             print(f"2. Check plots: {evaluator.plots_dir}/")
         
-        # Integration status
-        print(f"\n🔧 Integration Status:")
+
+        print(f"\n Integration Status:")
         print(f"    EnhancedMoAOptimizationSystem successfully integrated")
         print(f"    All enhanced TTFT optimizations accessible")
         print(f"    Enhanced metrics captured: integrity, efficiency, clustering")

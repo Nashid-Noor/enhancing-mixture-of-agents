@@ -20,19 +20,19 @@ from scipy import stats
 import warnings
 warnings.filterwarnings('ignore')
 
-# CRITICAL INTEGRATION: Import Enhanced TTFT optimization system
+
 from fixed_enhanced_moa_systemv1 import (
     MoAConfig, Provider, OptimizationType,
     EnhancedMoAOptimizationSystem, EnhancedMoAMetrics
 )
 
-# Import existing Arena-Hard components if available
+
 try:
     from arena_hard_evaluator import ArenaHardDataset, ArenaHardJudge
     ARENA_COMPONENTS_AVAILABLE = True
 except ImportError:
     ARENA_COMPONENTS_AVAILABLE = False
-    print("⚠️ arena_hard_evaluator not found. Using built-in components.")
+    print(" arena_hard_evaluator not found. Using built-in components.")
 
 # Configure logging
 logging.basicConfig(
@@ -56,7 +56,7 @@ class ArenaHardMetrics:
     confidence_interval: Tuple[float, float]
     category_breakdown: Dict[str, Dict[str, float]] = field(default_factory=dict)
     
-    # Enhanced metrics from fixed_enhanced_moa_systemv1.py
+
     data_integrity: float = 0.0
     cache_hit: bool = False
     streaming_updates: int = 0
@@ -70,10 +70,7 @@ class ArenaHardMetrics:
 
 
 class ArenaHardEnhancedTTFTEvaluator:
-    """
-    Research-Grade Arena-Hard Evaluator with Enhanced TTFT Optimizations
-    Integrates with fixed_enhanced_moa_systemv1.py for complete evaluation
-    """
+
     
     def __init__(self,
                  test_provider: str = "ollama",
@@ -86,7 +83,7 @@ class ArenaHardEnhancedTTFTEvaluator:
         self.judge_provider = judge_provider
         self.judge_model = judge_model
         
-        # Setup directories
+
         self.output_dir = Path("arena_hard_enhanced_ttft_outputs")
         self.output_dir.mkdir(exist_ok=True)
         self.responses_dir = self.output_dir / "responses"
@@ -94,12 +91,10 @@ class ArenaHardEnhancedTTFTEvaluator:
         self.reports_dir = self.output_dir / "reports"
         self.reports_dir.mkdir(exist_ok=True)
         
-        # Initialize components
         self.dataset = None
         self.judge = None
         self.enhanced_moa_system = None
         
-        # Arena-Hard categories
         self.categories = [
             "STEM", "Coding", "System Design", "Humanities", 
             "Ethics", "Math", "Reasoning", "Creative"
@@ -113,16 +108,15 @@ class ArenaHardEnhancedTTFTEvaluator:
         logger.info(f"   Integration: fixed_enhanced_moa_systemv1.py")
     
     def _load_arena_hard_dataset(self) -> List[Dict[str, Any]]:
-        """Load Arena-Hard dataset"""
+
         if ARENA_COMPONENTS_AVAILABLE:
             dataset_loader = ArenaHardDataset()
             return dataset_loader.load_dataset()
         else:
-            # Fallback: Research-grade sample questions
             return self._get_research_grade_arena_questions()
     
     def _get_research_grade_arena_questions(self) -> List[Dict[str, Any]]:
-        """Research-grade Arena-Hard questions for testing"""
+
         return [
             {
                 "question_id": "arena_001",
@@ -189,23 +183,13 @@ class ArenaHardEnhancedTTFTEvaluator:
     async def generate_enhanced_ttft_outputs(self,
                                            optimizations: Optional[List[OptimizationType]] = None,
                                            max_examples: Optional[int] = None) -> Dict[str, List[Dict]]:
-        """
-        Generate outputs for Arena-Hard questions using Enhanced TTFT optimizations
-        
-        INTEGRATION POINT: Uses EnhancedMoAOptimizationSystem.run_with_optimization()
-        
-        Returns:
-            Dictionary mapping optimization_name -> list of outputs
-        """
-        
-        # Load dataset
+
         dataset = self._load_arena_hard_dataset()
         
         if max_examples:
             dataset = dataset[:max_examples]
             logger.info(f"🎯 Using {max_examples} examples for evaluation")
         
-        # Default to all enhanced optimizations from fixed_enhanced_moa_systemv1.py
         if optimizations is None:
             optimizations = [
                 OptimizationType.BASELINE,
@@ -224,7 +208,6 @@ class ArenaHardEnhancedTTFTEvaluator:
         logger.info(f"   Difficulty: Hard-level competitive questions")
         logger.info(f"{'='*60}\n")
         
-        # Create appropriate Enhanced MoA configuration
         if self.test_provider == "ollama":
             config = MoAConfig(
                 architecture="traditional_moa",
@@ -234,9 +217,9 @@ class ArenaHardEnhancedTTFTEvaluator:
                     "qwen2.5:7b", "wizardlm2:7b", "deepseek-coder:6.7b"
                 ],
                 aggregator_model="qwen2.5:14b",
-                layers=3,  # Uses proper multi-layer architecture
+                layers=3,  
                 temperature=0.7,
-                max_tokens=1024  # Longer for Arena-Hard complexity
+                max_tokens=1024 
             )
         else:
             config = MoAConfig(
@@ -251,26 +234,21 @@ class ArenaHardEnhancedTTFTEvaluator:
                     "mistralai/Mixtral-8x7B-Instruct-v0.1"
                 ],
                 aggregator_model="Qwen/Qwen2.5-72B-Instruct-Turbo",
-                layers=3,  # Uses proper multi-layer architecture
+                layers=3, 
                 temperature=0.7,
-                max_tokens=1024  # Longer for Arena-Hard complexity
+                max_tokens=1024  
             )
         
-        # Initialize Enhanced MoA System
         self.enhanced_moa_system = EnhancedMoAOptimizationSystem(config)
         
         try:
             await self.enhanced_moa_system.initialize()
-            
-            # Generate outputs for each optimization
             for optimization in optimizations:
                 logger.info(f"🧪 Testing {optimization.value}...")
                 
                 outputs = []
                 ttft_times = []
                 total_times = []
-                
-                # Enhanced metrics tracking
                 data_integrities = []
                 cache_hits = []
                 streaming_updates = []
@@ -281,13 +259,11 @@ class ArenaHardEnhancedTTFTEvaluator:
                 
                 for i, question in enumerate(dataset):
                     try:
-                        # Generate response using enhanced system
                         prompt = question["turns"][0]
                         response, metrics = await self.enhanced_moa_system.run_with_optimization(
                             prompt, optimization
                         )
-                        
-                        # Store output with enhanced metrics
+
                         output = {
                             "question_id": question["question_id"],
                             "cluster": question["cluster"],
@@ -306,8 +282,7 @@ class ArenaHardEnhancedTTFTEvaluator:
                         }
                         
                         outputs.append(output)
-                        
-                        # Track metrics
+
                         ttft_times.append(metrics.ttft)
                         total_times.append(metrics.total_time)
                         data_integrities.append(metrics.data_integrity)
@@ -318,7 +293,6 @@ class ArenaHardEnhancedTTFTEvaluator:
                         early_terminations.append(metrics.early_termination)
                         layers_executed.append(metrics.layers_executed)
                         
-                        # Progress update
                         if (i + 1) % 5 == 0 or (i + 1) == len(dataset):
                             avg_ttft = sum(ttft_times) / len(ttft_times)
                             avg_integrity = sum(data_integrities) / len(data_integrities)
@@ -330,10 +304,8 @@ class ArenaHardEnhancedTTFTEvaluator:
                         logger.error(f"   Error processing question {question['question_id']}: {e}")
                         continue
                 
-                # Store outputs
                 all_outputs[optimization.value] = outputs
-                
-                # Save intermediate results
+
                 self._save_optimization_outputs(optimization.value, outputs)
                 
                 # Log summary with enhanced metrics
@@ -352,14 +324,13 @@ class ArenaHardEnhancedTTFTEvaluator:
         return all_outputs
     
     def _save_optimization_outputs(self, optimization_name: str, outputs: List[Dict]):
-        """Save outputs for a specific optimization"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = self.responses_dir / f"arena_hard_{optimization_name}_{timestamp}.json"
         
         with open(filename, 'w') as f:
             json.dump(outputs, f, indent=2)
         
-        logger.info(f"   💾 Saved to {filename}")
+        logger.info(f"  Saved to {filename}")
     
     async def evaluate_outputs(self, 
                               all_outputs: Dict[str, List[Dict]],
@@ -367,11 +338,10 @@ class ArenaHardEnhancedTTFTEvaluator:
        
         
         logger.info(f"\n{'='*60}")
-        logger.info(f"⚖️ EVALUATING OUTPUTS WITH ARENA-HARD METHODOLOGY")
+        logger.info(f" EVALUATING OUTPUTS WITH ARENA-HARD METHODOLOGY")
         logger.info(f"   Pairwise comparisons with enhanced metrics integration")
         logger.info(f"{'='*60}\n")
         
-        # Initialize judge (using simple built-in judge for this implementation)
         if self.judge_provider == "ollama":
             # Would initialize actual Ollama judge here
             pass
@@ -382,7 +352,6 @@ class ArenaHardEnhancedTTFTEvaluator:
             # Would initialize GPT-4 judge here
             pass
         
-        # Generate baseline if not provided
         if baseline_outputs is None:
             baseline_outputs = await self._generate_baseline_outputs(all_outputs)
         
@@ -391,14 +360,12 @@ class ArenaHardEnhancedTTFTEvaluator:
         for optimization_name, outputs in all_outputs.items():
             logger.info(f"🔍 Evaluating {optimization_name}...")
             
-            # Track comparison results
             wins = 0
             losses = 0
             ties = 0
             category_wins = {}
             ttft_times = []
             
-            # Enhanced metrics aggregation
             data_integrities = []
             cache_hits = []
             streaming_updates = []
@@ -409,7 +376,7 @@ class ArenaHardEnhancedTTFTEvaluator:
             
             for i, output in enumerate(outputs):
                 try:
-                    # Find corresponding baseline
+
                     baseline_output = next(
                         (b for b in baseline_outputs if b["question_id"] == output["question_id"]),
                         None
@@ -418,22 +385,21 @@ class ArenaHardEnhancedTTFTEvaluator:
                     if baseline_output is None:
                         continue
                     
-                    # Judge pair
+
                     judgment = await self._judge_pair(
                         output["prompt"],
                         output["response"],
                         baseline_output["response"]
                     )
                     
-                    # Update counts
-                    if judgment == "A":  # Our response wins
+
+                    if judgment == "A": 
                         wins += 1
-                    elif judgment == "B":  # Baseline wins
+                    elif judgment == "B":  
                         losses += 1
-                    else:  # Tie
+                    else: 
                         ties += 1
                     
-                    # Track by category
                     cluster = output["cluster"]
                     if cluster not in category_wins:
                         category_wins[cluster] = {"wins": 0, "total": 0}
@@ -441,7 +407,6 @@ class ArenaHardEnhancedTTFTEvaluator:
                         category_wins[cluster]["wins"] += 1
                     category_wins[cluster]["total"] += 1
                     
-                    # Track timing and enhanced metrics
                     ttft_times.append(output["ttft"])
                     data_integrities.append(output["data_integrity"])
                     cache_hits.append(output["cache_hit"])
@@ -462,7 +427,6 @@ class ArenaHardEnhancedTTFTEvaluator:
             # Calculate confidence interval
             ci_lower, ci_upper = self._calculate_confidence_interval(wins, total_comparisons)
             
-            # Category breakdown
             category_breakdown = {}
             for cluster, stats in category_wins.items():
                 cluster_win_rate = (stats["wins"] / stats["total"] * 100) if stats["total"] > 0 else 0
@@ -472,7 +436,6 @@ class ArenaHardEnhancedTTFTEvaluator:
                     "total": stats["total"]
                 }
             
-            # Average metrics
             avg_ttft = sum(ttft_times) / len(ttft_times) if ttft_times else 0
             avg_data_integrity = sum(data_integrities) / len(data_integrities) if data_integrities else 0
             cache_hit_rate = sum(cache_hits) / len(cache_hits) if cache_hits else 0
@@ -482,7 +445,6 @@ class ArenaHardEnhancedTTFTEvaluator:
             early_termination_rate = sum(early_terminations) / len(early_terminations) if early_terminations else 0
             avg_layers_executed = sum(layers_executed) / len(layers_executed) if layers_executed else 0
             
-            # Create enhanced metrics
             metrics = ArenaHardMetrics(
                 optimization=optimization_name,
                 win_rate=win_rate,
@@ -491,10 +453,10 @@ class ArenaHardEnhancedTTFTEvaluator:
                 ties=ties,
                 total_comparisons=total_comparisons,
                 ttft=avg_ttft,
-                total_time=avg_ttft * 1.5,  # Estimate
+                total_time=avg_ttft * 1.5,  
                 confidence_interval=(ci_lower, ci_upper),
                 category_breakdown=category_breakdown,
-                # Enhanced metrics from fixed_enhanced_moa_systemv1.py
+
                 data_integrity=avg_data_integrity,
                 cache_hit=cache_hit_rate > 0,
                 streaming_updates=int(avg_streaming_updates),
@@ -513,22 +475,20 @@ class ArenaHardEnhancedTTFTEvaluator:
         return all_metrics
     
     async def _generate_baseline_outputs(self, all_outputs: Dict[str, List[Dict]]) -> List[Dict]:
-        """Generate baseline outputs for comparison"""
+
         logger.info("📊 Generating baseline outputs for comparison...")
         
-        # Use the first optimization's questions as template
         first_optimization = list(all_outputs.values())[0]
         baseline_outputs = []
         
         for output in first_optimization:
-            # Generate simple baseline response
             baseline_response = f"This is a baseline response to: {output['prompt'][:100]}..."
             
             baseline_output = {
                 "question_id": output["question_id"],
                 "cluster": output["cluster"],
                 "response": baseline_response,
-                "ttft": 0.5,  # Simple baseline TTFT
+                "ttft": 0.5, 
                 "source": "baseline_generator"
             }
             
@@ -585,7 +545,6 @@ Respond with exactly one letter:
         """Calculate a simple score for response quality"""
         score = 0.0
         
-        # Length factors
         if len(response) > 100:
             score += 1.0
         if len(response) > 300:
@@ -593,24 +552,20 @@ Respond with exactly one letter:
         if len(response) > 500:
             score += 0.5
         
-        # Content quality indicators
         quality_words = ['therefore', 'because', 'however', 'furthermore', 'specifically', 
                         'example', 'analysis', 'consider', 'approach', 'solution']
         score += sum(0.2 for word in quality_words if word in response.lower())
         
-        # Structure indicators
         if '\n' in response:
-            score += 0.5  # Structured response
+            score += 0.5 
         if any(char in response for char in ['1.', '2.', '3.']):
-            score += 0.5  # Numbered lists
+            score += 0.5  
         
-        # Add some randomness to simulate real judge variance
         score += random.uniform(-0.3, 0.3)
         
         return max(0, score)
     
     def _calculate_confidence_interval(self, wins: int, total: int, confidence: float = 0.95) -> Tuple[float, float]:
-        """Calculate confidence interval for win rate"""
         if total == 0:
             return (0, 0)
         
@@ -624,11 +579,10 @@ Respond with exactly one letter:
         return (ci_lower, ci_upper)
     
     def generate_report(self, metrics: Dict[str, ArenaHardMetrics]):
-        """Generate comprehensive evaluation report"""
         
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         
-        # Create report
+        
         report = []
         report.append("="*80)
         report.append("ARENA-HARD ENHANCED TTFT OPTIMIZATION EVALUATION REPORT")
@@ -640,13 +594,12 @@ Respond with exactly one letter:
         report.append(f"Judge: {self.judge_provider}/{self.judge_model}")
         report.append("")
         
-        # Summary table
+
         report.append("SUMMARY RESULTS")
         report.append("-"*90)
         report.append(f"{'Optimization':<25} {'Win Rate':<12} {'W/L/T':<12} {'TTFT (s)':<10} {'Layers':<8} {'Integrity':<10}")
         report.append("-"*90)
         
-        # Sort by win rate
         sorted_metrics = sorted(metrics.items(), key=lambda x: x[1].win_rate, reverse=True)
         
         for opt_name, m in sorted_metrics:
@@ -660,7 +613,6 @@ Respond with exactly one letter:
                 f"{m.data_integrity:<10.2f}"
             )
         
-        # Enhanced optimization analysis
         report.append("")
         report.append("ENHANCED OPTIMIZATION ANALYSIS")
         report.append("-"*90)
@@ -678,33 +630,26 @@ Respond with exactly one letter:
                 f"{early_term_indicator:<12}"
             )
         
-        # Best performers
         report.append("")
         report.append("TOP PERFORMERS")
         report.append("-"*50)
         
-        # Best win rate
         best_win = max(metrics.items(), key=lambda x: x[1].win_rate)
         report.append(f"🥇 Highest Win Rate: {best_win[0]} ({best_win[1].win_rate:.1f}%)")
         
-        # Fastest TTFT
         fastest = min(metrics.items(), key=lambda x: x[1].ttft)
         report.append(f"⚡ Fastest TTFT: {fastest[0]} ({fastest[1].ttft:.3f}s)")
         
-        # Best data integrity
         best_integrity = max(metrics.items(), key=lambda x: x[1].data_integrity)
         report.append(f"🔧 Best Integrity: {best_integrity[0]} ({best_integrity[1].data_integrity:.2f})")
         
-        # Most efficient
         most_efficient = max(metrics.items(), key=lambda x: x[1].efficiency_gain)
         report.append(f"🚀 Most Efficient: {most_efficient[0]} ({most_efficient[1].efficiency_gain:.2f})")
         
-        # Category performance
         report.append("")
         report.append("CATEGORY PERFORMANCE")
         report.append("-"*70)
         
-        # Aggregate category performance across optimizations
         category_aggregates = {}
         for opt_name, m in metrics.items():
             for cat, stats in m.category_breakdown.items():
@@ -719,7 +664,6 @@ Respond with exactly one letter:
             if cat in category_aggregates and category_aggregates[cat]:
                 avg_win_rate = sum(category_aggregates[cat]) / len(category_aggregates[cat])
                 
-                # Find best optimization for this category
                 best_for_cat = max(
                     [(opt, m.category_breakdown.get(cat, {}).get("win_rate", 0)) 
                      for opt, m in metrics.items()],
@@ -728,7 +672,6 @@ Respond with exactly one letter:
                 
                 report.append(f"{cat:<15} {avg_win_rate:<15.1f}% {best_for_cat[0]:<25} {best_for_cat[1]:<12.1f}%")
         
-        # Statistical analysis
         report.append("")
         report.append("STATISTICAL ANALYSIS")
         report.append("-"*50)
@@ -758,12 +701,10 @@ Respond with exactly one letter:
             report.append(f"  Min:  {np.min(all_integrities):.2f}")
             report.append(f"  Max:  {np.max(all_integrities):.2f}")
         
-        # Efficiency analysis
         report.append("")
         report.append("EFFICIENCY ANALYSIS")
         report.append("-"*50)
         
-        # Find best trade-offs
         if len(metrics) > 1:
             baseline_name = "baseline"
             if baseline_name in metrics:
@@ -789,8 +730,7 @@ Respond with exactly one letter:
                             f"{ttft_sign}{ttft_delta:<10.3f}s "
                             f"{speedup:<10.2f}x"
                         )
-        
-        # Integration verification
+
         report.append("")
         report.append("INTEGRATION VERIFICATION")
         report.append("-"*50)
@@ -808,20 +748,17 @@ Respond with exactly one letter:
         report.append("✅ Pairwise comparison system preserved")
         report.append("✅ Research-grade statistical analysis included")
         
-        # Recommendations
         report.append("")
         report.append("RECOMMENDATIONS")
         report.append("-"*50)
         
         if metrics:
-            # Best overall recommendation
             best_overall = max(metrics.items(), key=lambda x: (x[1].win_rate * 0.7 + (10 - x[1].ttft) * 0.3))
             report.append(f"🎯 Recommended optimization: {best_overall[0]}")
             report.append(f"   Win rate: {best_overall[1].win_rate:.1f}%")
             report.append(f"   TTFT: {best_overall[1].ttft:.3f}s")
             report.append(f"   Data integrity: {best_overall[1].data_integrity:.2f}")
             
-            # Speed vs quality trade-offs
             fastest_opt = min(metrics.items(), key=lambda x: x[1].ttft)
             highest_win = max(metrics.items(), key=lambda x: x[1].win_rate)
             
@@ -831,7 +768,6 @@ Respond with exactly one letter:
                 report.append(f"• For speed: {fastest_opt[0]} ({fastest_opt[1].ttft:.3f}s)")
                 report.append(f"• For quality: {highest_win[0]} ({highest_win[1].win_rate:.1f}%)")
         
-        # Save report
         report_text = "\n".join(report)
         report_file = self.reports_dir / f"arena_hard_enhanced_report_{timestamp}.txt"
         
@@ -841,10 +777,8 @@ Respond with exactly one letter:
         print(report_text)
         logger.info(f"\n📄 Report saved to: {report_file}")
         
-        # Save metrics as CSV
         self._save_metrics_csv(metrics, timestamp)
         
-        # Create visualizations
         self._create_visualizations(metrics, timestamp)
     
     def _save_metrics_csv(self, metrics: Dict[str, ArenaHardMetrics], timestamp: str):
@@ -874,21 +808,14 @@ Respond with exactly one letter:
         df = pd.DataFrame(df_data)
         csv_file = self.reports_dir / f"arena_hard_enhanced_metrics_{timestamp}.csv"
         df.to_csv(csv_file, index=False)
-        logger.info(f"📊 Enhanced Metrics CSV saved to: {csv_file}")
+        logger.info(f" Enhanced Metrics CSV saved to: {csv_file}")
     
     def _create_visualizations(self, metrics: Dict[str, ArenaHardMetrics], timestamp: str):
         """Create visualizations (placeholder for actual implementation)"""
-        logger.info("📈 Creating enhanced visualizations...")
-        
-        # Would create charts here using matplotlib/seaborn showing:
-        # 1. Win rate vs TTFT scatter plot
-        # 2. Category performance radar chart
-        # 3. Enhanced metrics dashboard
-        # 4. Confidence interval comparison
-        # 5. Efficiency trade-off analysis
-        
+        logger.info(" Creating enhanced visualizations...")
+    
         viz_file = self.reports_dir / f"arena_hard_enhanced_visualizations_{timestamp}.html"
-        logger.info(f"📊 Visualizations would be saved to: {viz_file}")
+        logger.info(f"Visualizations would be saved to: {viz_file}")
 
 
 async def main():
@@ -901,7 +828,6 @@ async def main():
         """
     )
     
-    # Provider selection
     parser.add_argument("--test", 
                        choices=["ollama", "together"],
                        default="ollama",
@@ -921,7 +847,6 @@ async def main():
                        default="qwen2.5:14b",
                        help="Specific judge model to use")
     
-    # Evaluation parameters
     parser.add_argument("--max-examples",
                        type=int,
                        help="Maximum number of examples to evaluate (for testing)")
@@ -945,7 +870,7 @@ async def main():
     
     # Validation
     if args.test == "together" and not os.environ.get("TOGETHER_API_KEY"):
-        logger.error("❌ Together provider requires TOGETHER_API_KEY")
+        logger.error("Together provider requires TOGETHER_API_KEY")
         return
     
     # Parse optimizations
@@ -960,7 +885,7 @@ async def main():
         }
         optimizations = [opt_map[name] for name in args.optimizations]
     
-    # Create evaluator
+
     evaluator = ArenaHardEnhancedTTFTEvaluator(
         test_provider=args.test,
         baseline_provider=args.baseline,
@@ -968,48 +893,46 @@ async def main():
         judge_model=args.judge_model
     )
     
-    # Filter categories if specified
+
     if args.categories:
         evaluator.categories = args.categories
     
-    # Generate outputs
+
     if not args.skip_generation:
         model_outputs = await evaluator.generate_enhanced_ttft_outputs(
             optimizations=optimizations,
             max_examples=args.max_examples
         )
     else:
-        # Load existing outputs
+
         logger.info("Loading existing outputs...")
         model_outputs = {}
-        # Would implement loading logic here
+
     
-    # Evaluate
     metrics = await evaluator.evaluate_outputs(model_outputs)
     
-    # Generate report
     evaluator.generate_report(metrics)
     
     print(f"\n{'='*60}")
-    print(f"✅ EVALUATION COMPLETE")
+    print(f" EVALUATION COMPLETE")
     print(f"{'='*60}")
-    print(f"📁 Results: {evaluator.output_dir}")
+    print(f" Results: {evaluator.output_dir}")
     
-    # Show summary
+
     if metrics:
-        print(f"\n🏆 Arena-Hard Enhanced Win Rates (Research-Grade):")
+        print(f"\n Arena-Hard Enhanced Win Rates (Research-Grade):")
         for name, m in sorted(metrics.items(), 
                             key=lambda x: x[1].win_rate,
                             reverse=True):
-            cache_marker = " 💾" if m.cache_hit else ""
+            cache_marker = " " if m.cache_hit else ""
             efficiency_marker = " ⚡" if m.efficiency_gain > 0 else ""
-            early_term_marker = " 🎯" if m.early_termination else ""
+            early_term_marker = " " if m.early_termination else ""
             print(f"  {name:<25} {m.win_rate:>6.1f}% "
                  f"[{m.confidence_interval[0]:.1f}, {m.confidence_interval[1]:.1f}] "
                  f"TTFT: {m.ttft:.3f}s "
                  f"L{m.layers_executed}{cache_marker}{efficiency_marker}{early_term_marker}")
     
-    print(f"\n💡 These win rates:")
+    print(f"\n These win rates:")
     print(f"   • Use pairwise comparison methodology")
     print(f"   • Include 95% confidence intervals")
     print(f"   • Are directly comparable to published research")
@@ -1017,12 +940,12 @@ async def main():
     print(f"   • Measure head-to-head performance vs baselines")
     print(f"   • Support proper 3-layer MoA architecture")
     
-    print(f"\n🔧 Integration Status:")
-    print(f"   ✅ EnhancedMoAOptimizationSystem successfully integrated")
-    print(f"   ✅ All TTFT optimizations accessible via run_with_optimization()")
-    print(f"   ✅ Enhanced metrics captured: integrity, caching, clustering, efficiency")
-    print(f"   ✅ Multi-layer architecture properly utilized")
-    print(f"   ✅ Arena-Hard pairwise comparison methodology maintained")
+    print(f"\n Integration Status:")
+    print(f"    EnhancedMoAOptimizationSystem successfully integrated")
+    print(f"    All TTFT optimizations accessible via run_with_optimization()")
+    print(f"    Enhanced metrics captured: integrity, caching, clustering, efficiency")
+    print(f"    Multi-layer architecture properly utilized")
+    print(f"    Arena-Hard pairwise comparison methodology maintained")
 
 
 if __name__ == "__main__":

@@ -19,7 +19,7 @@ Responses from models:"""
     AGGREGATOR_MODEL = "deepseek-ai/DeepSeek-V3"
     
     return {
-        # Add to the return dictionary in get_basic_moa_configurations():
+
         "traditional_moa_optimized": {
             "type": "traditional_moa",
             "name": "Traditional MoA (Optimized)",
@@ -52,14 +52,14 @@ Responses from models:"""
             "ollama_base_url": "http://localhost:11434"
         },
         
-        # Quick test configurations for development
+
         "traditional_moa_quick": {
             "type": "traditional_moa",
             "name": "Traditional MoA (Quick Test)",
-            "reference_models": REFERENCE_MODELS[:2],  # Only 2 models for speed
+            "reference_models": REFERENCE_MODELS[:2],  
             "aggregator_model": AGGREGATOR_MODEL,
             "aggregator_system_prompt": AGGREGATOR_SYSTEM_PROMPT,
-            "layers": 2,  # Fewer layers
+            "layers": 2, 
             "temperature": 0.7,
             "max_tokens": 256,
             "ollama_base_url": "http://localhost:11434"
@@ -71,8 +71,8 @@ Responses from models:"""
             "proposer_model": "meta-llama/Llama-3.3-70B-Instruct-Turbo",
             "aggregator_model": AGGREGATOR_MODEL,
             "aggregator_system_prompt": AGGREGATOR_SYSTEM_PROMPT,
-            "num_proposers": 2,  # Fewer proposers
-            "layers": 1,  # Single layer
+            "num_proposers": 2,  
+            "layers": 1,  
             "temperature": 0.7,
             "max_tokens": 256,
             "ollama_base_url": "http://localhost:11434"
@@ -85,12 +85,12 @@ def get_provider_configs():
         "ollama": {
             "base_url": "http://localhost:11434",
             "timeout": 300,
-            "cost_per_token": 0.0  # Free!
+            "cost_per_token": 0.0  
         },
         "together": {
             "api_key_env": "TOGETHER_API_KEY", 
             "base_url": "https://api.together.xyz/v1",
-            "cost_per_token": 0.0008  # Approximate
+            "cost_per_token": 0.0008  
         }
     }
 
@@ -102,12 +102,12 @@ def print_config_summary():
     print("="*50)
     
     for key, config in configs.items():
-        print(f"\n📋 {config['name']}")
+        print(f"\n {config['name']}")
         print(f"   Type: {config['type']}")
         if config['type'] == 'traditional_moa':
             print(f"   Reference Models: {len(config['reference_models'])}")
             print(f"   Layers: {config['layers']}")
-        else:  # self_moa
+        else:  
             print(f"   Proposers: {config['num_proposers']}")
             print(f"   Layers: {config['layers']}")
         print(f"   Max Tokens: {config['max_tokens']}")

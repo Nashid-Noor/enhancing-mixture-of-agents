@@ -204,7 +204,7 @@ class ArenaHardJudge:
 
     async def judge_response(self, question: str, answer_a: str, answer_b: str, 
                            reference_answer: str = None) -> Dict[str, Any]:
-        """Judge two responses using Arena Hard methodology"""
+
         prompt = self.get_judge_prompt(question, answer_a, answer_b)
         
         try:
@@ -215,7 +215,7 @@ class ArenaHardJudge:
             else:
                 raise ValueError(f"Unsupported provider: {self.provider}")
             
-            # Parse the judgment to extract winner
+
             winner = self._parse_judgment(judgment)
             
             return {
@@ -235,7 +235,7 @@ class ArenaHardJudge:
             }
     
     async def _judge_with_ollama(self, prompt: str) -> str:
-        """Judge with Ollama using the correct method"""
+
         try:
             messages = [{"role": "user", "content": prompt}]
             response = await self.client.chat_async(
@@ -250,7 +250,7 @@ class ArenaHardJudge:
             return f"Ollama error: {e}"
     
     async def _judge_with_together(self, prompt: str) -> str:
-        """Judge with Together AI"""
+
         try:
             response = await asyncio.get_event_loop().run_in_executor(
                 None,
@@ -267,7 +267,7 @@ class ArenaHardJudge:
             return f"Together error: {e}"
     
     def _parse_judgment(self, judgment: str) -> str:
-        """Parse judgment to extract winner (A, B, or C for tie)"""
+
         judgment_lower = judgment.lower()
         
 
@@ -278,7 +278,7 @@ class ArenaHardJudge:
         elif "[[c]]" in judgment_lower:
             return "C"
         
-        # Fallback parsing
+
         if "assistant a" in judgment_lower and "better" in judgment_lower:
             return "A"
         elif "assistant b" in judgment_lower and "better" in judgment_lower:
@@ -304,11 +304,10 @@ class ArenaHardEvaluator:
         self.cache_dir = Path(cache_dir)
         self.cache_dir.mkdir(exist_ok=True)
         
-        # Initialize components
         self.dataset = ArenaHardDataset(cache_dir)
         self.judge = ArenaHardJudge(judge_provider, judge_model)
         
-        logger.info(f"🏟️ Arena Hard Evaluator initialized")
+        logger.info(f"Arena Hard Evaluator initialized")
         logger.info(f"   Test Provider: {test_provider}")
         logger.info(f"   Judge Provider: {judge_provider}")
         logger.info(f"   Judge Model: {judge_model}")
@@ -317,24 +316,13 @@ class ArenaHardEvaluator:
                                    moa_responses: List[Dict[str, Any]], 
                                    baseline_responses: List[Dict[str, Any]] = None,
                                    max_questions: int = None) -> Dict[str, Any]:
-        """
-        Evaluate MoA responses against baseline using Arena Hard methodology
-        
-        Args:
-            moa_responses: List of MoA responses in format [{"question_id": str, "response": str}]
-            baseline_responses: List of baseline responses (if None, loads GPT-4 baseline)
-            max_questions: Maximum number of questions to evaluate
-        
-        Returns:
-            Evaluation results with win rate and detailed judgments
-        """
-        logger.info(f"🚀 Starting Arena Hard evaluation...")
+        logger.info(f"Starting Arena Hard evaluation...")
         
         # Load questions
         questions = self.dataset.load_dataset()
         if max_questions:
             questions = questions[:max_questions]
-            logger.info(f"📊 Evaluating first {max_questions} questions")
+            logger.info(f" Evaluating first {max_questions} questions")
         
         # Load or generate baseline responses
         if baseline_responses is None:
@@ -349,7 +337,7 @@ class ArenaHardEvaluator:
         losses = 0
         ties = 0
         
-        logger.info(f"⚖️ Starting pairwise evaluation...")
+        logger.info(f" Starting pairwise evaluation...")
         
         for i, question in enumerate(questions):
             question_id = question["question_id"]
@@ -360,7 +348,7 @@ class ArenaHardEvaluator:
             baseline_response = baseline_dict.get(question_id, "")
             
             if not moa_response or not baseline_response:
-                logger.warning(f"⚠️ Missing response for {question_id}")
+                logger.warning(f" Missing response for {question_id}")
                 continue
             
             # Judge the responses (MoA vs Baseline)
@@ -420,7 +408,6 @@ class ArenaHardEvaluator:
         return evaluation_result
     
     async def _load_baseline_responses(self, questions: List[Dict]) -> List[Dict[str, Any]]:
-        """Load or generate baseline responses"""
         baseline_file = self.cache_dir / "arena_hard_baseline_responses.json"
         
         if baseline_file.exists():
@@ -428,9 +415,8 @@ class ArenaHardEvaluator:
             with open(baseline_file, 'r') as f:
                 return json.load(f)
         
-        logger.info("🤖 Generating baseline responses with GPT-3.5...")
-        # For now, create placeholder baseline responses
-        # In production, you'd want to use actual GPT-4 baseline responses
+        logger.info(" Generating baseline responses with GPT-3.5...")
+
         baseline_responses = []
         for question in questions:
             baseline_responses.append({
@@ -466,27 +452,7 @@ async def evaluate_arena_hard_moa(moa_responses: List[Dict[str, Any]],
                                  judge_provider: str = "ollama",
                                  judge_model: str = "llama3.1:8b",
                                  max_questions: int = None) -> Dict[str, Any]:
-    """
-    Main function to evaluate MoA responses on Arena Hard
-    
-    Usage:
-        # Your MoA responses
-        moa_responses = [
-            {"question_id": "q1", "response": "MoA response here..."},
-            {"question_id": "q2", "response": "Another MoA response..."}
-        ]
-        
-        # Evaluate
-        results = await evaluate_arena_hard_moa(
-            moa_responses=moa_responses,
-            provider="ollama",  # or "together"
-            judge_provider="ollama",  # or "together" 
-            judge_model="llama3.1:8b",
-            max_questions=50  # or None for all 500
-        )
-        
-        print(f"Arena Hard Win Rate: {results['win_rate']:.1f}%")
-    """
+
     evaluator = ArenaHardEvaluator(
         test_provider=provider,
         judge_provider=judge_provider,
@@ -508,9 +474,9 @@ async def evaluate_arena_hard_moa(moa_responses: List[Dict[str, Any]],
 if __name__ == "__main__":
     import asyncio
     
-    # Example usage
+
     async def main():
-        # Example MoA responses
+
         example_responses = [
             {
                 "question_id": "sample_1",

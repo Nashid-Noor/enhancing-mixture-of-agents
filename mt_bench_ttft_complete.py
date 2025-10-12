@@ -20,19 +20,19 @@ from scipy import stats
 import warnings
 warnings.filterwarnings('ignore')
 
-# Import TTFT optimization system
+
 from complete_moa_ttft_system import (
     MoAConfig, Provider, OptimizationType,
     MoAOptimizationSystem
 )
 
-# Import existing MT-Bench components if available
+
 try:
     from mt_bench_evaluator import MTBenchDataset, MTBenchJudge
     MT_COMPONENTS_AVAILABLE = True
 except ImportError:
     MT_COMPONENTS_AVAILABLE = False
-    print("⚠️ mt_bench_evaluator not found. Using built-in components.")
+    print(" mt_bench_evaluator not found. Using built-in components.")
 
 # Configure logging
 logging.basicConfig(
@@ -75,7 +75,7 @@ class MTBenchTTFTEvaluator:
         self.judge_provider = judge_provider
         self.judge_model = judge_model
         
-        # Setup directories
+
         self.output_dir = Path("mt_bench_ttft_outputs")
         self.output_dir.mkdir(exist_ok=True)
         self.responses_dir = self.output_dir / "responses"
@@ -83,12 +83,12 @@ class MTBenchTTFTEvaluator:
         self.reports_dir = self.output_dir / "reports"
         self.reports_dir.mkdir(exist_ok=True)
         
-        # Initialize components
+
         self.dataset = None
         self.judge = None
         self.moa_system = None
         
-        # MT-Bench categories
+
         self.categories = [
             "Writing", "Roleplay", "Reasoning", "Math",
             "Coding", "Extraction", "STEM", "Humanities"
@@ -105,7 +105,7 @@ class MTBenchTTFTEvaluator:
             dataset_loader = MTBenchDataset()
             return dataset_loader.load_dataset()
         else:
-            # Fallback: Load sample questions
+
             return self._get_sample_mt_questions()
     
     def _get_sample_mt_questions(self) -> List[Dict[str, Any]]:
@@ -170,7 +170,7 @@ class MTBenchTTFTEvaluator:
             dataset = dataset[:max_examples]
             logger.info(f"🎯 Using {max_examples} examples for evaluation")
         
-        # Default to all optimizations
+
         if optimizations is None:
             optimizations = [
                 OptimizationType.BASELINE,
@@ -185,13 +185,13 @@ class MTBenchTTFTEvaluator:
         all_outputs = {}
         
         logger.info(f"\n{'='*60}")
-        logger.info(f"🚀 GENERATING MULTI-TURN OUTPUTS WITH TTFT OPTIMIZATIONS")
+        logger.info(f" GENERATING MULTI-TURN OUTPUTS WITH TTFT OPTIMIZATIONS")
         logger.info(f"   Questions: {len(dataset)}")
         logger.info(f"   Turns per question: 2")
         logger.info(f"   Optimizations: {len(optimizations)}")
         logger.info(f"{'='*60}\n")
         
-        # Create appropriate MoA configuration
+
         if self.test_provider == "ollama":
             config = MoAConfig(
                 architecture="traditional_moa",
@@ -209,7 +209,7 @@ class MTBenchTTFTEvaluator:
                 temperature=0.7,
                 max_tokens=512
             )
-        else:  # together
+        else:  
             config = MoAConfig(
                 architecture="self_moa",
                 provider=Provider.TOGETHER,
@@ -221,14 +221,14 @@ class MTBenchTTFTEvaluator:
                 max_tokens=512
             )
         
-        # Initialize MoA system
+
         self.moa_system = MoAOptimizationSystem(config)
         await self.moa_system.initialize()
         
         try:
-            # Generate outputs for each optimization
+
             for optimization in optimizations:
-                logger.info(f"\n📝 Generating with {optimization.value}...")
+                logger.info(f"\n Generating with {optimization.value}...")
                 
                 outputs = []
                 
@@ -237,23 +237,23 @@ class MTBenchTTFTEvaluator:
                     category = question["category"]
                     turns = question["turns"]
                     
-                    # Multi-turn conversation
+
                     conversation = []
                     turn_responses = []
                     ttft_times = []
                     total_times = []
                     
                     for turn_idx, turn_question in enumerate(turns):
-                        # Build conversation context
+
                         if turn_idx > 0:
-                            # Include previous turn in context
+
                             context = f"Previous question: {turns[turn_idx-1]}\n"
                             context += f"Previous response: {turn_responses[-1]}\n\n"
                             context += f"Follow-up question: {turn_question}"
                         else:
                             context = turn_question
                         
-                        # Generate response with optimization
+
                         response, metrics = await self.moa_system.run_with_optimization(
                             context,
                             optimization
@@ -280,19 +280,19 @@ class MTBenchTTFTEvaluator:
                         "total_time": sum(total_times)
                     })
                     
-                    # Progress update
+
                     if (i + 1) % 10 == 0:
                         logger.info(f"   Progress: {i+1}/{len(dataset)}")
                 
-                # Store outputs
+
                 all_outputs[optimization.value] = outputs
                 
-                # Save intermediate results
+
                 self._save_optimization_outputs(optimization.value, outputs)
                 
                 # Log summary
                 avg_ttft = sum(o["avg_ttft"] for o in outputs) / len(outputs)
-                logger.info(f"   ✅ Complete | Avg TTFT: {avg_ttft:.3f}s")
+                logger.info(f"    Complete | Avg TTFT: {avg_ttft:.3f}s")
                 
         finally:
             await self.moa_system.cleanup()
@@ -300,32 +300,23 @@ class MTBenchTTFTEvaluator:
         return all_outputs
     
     def _save_optimization_outputs(self, optimization_name: str, outputs: List[Dict]):
-        """Save outputs for a specific optimization"""
+
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = self.responses_dir / f"mt_{optimization_name}_{timestamp}.json"
         
         with open(filename, 'w') as f:
             json.dump(outputs, f, indent=2)
         
-        logger.info(f"   💾 Saved to {filename}")
+        logger.info(f"    Saved to {filename}")
     
     async def evaluate_outputs(self, 
                               all_outputs: Dict[str, List[Dict]]) -> Dict[str, MTBenchMetrics]:
-        """
-        Evaluate all optimization outputs using MT-Bench scoring methodology
-        
-        Args:
-            all_outputs: Dictionary of optimization_name -> multi-turn outputs
-        
-        Returns:
-            Dictionary of optimization_name -> metrics
-        """
+  
         
         logger.info(f"\n{'='*60}")
-        logger.info(f"⚖️ EVALUATING OUTPUTS WITH MT-BENCH METHODOLOGY")
+        logger.info(f" EVALUATING OUTPUTS WITH MT-BENCH METHODOLOGY")
         logger.info(f"{'='*60}\n")
         
-        # Initialize judge
         if self.judge_provider == "ollama":
             from ollama import AsyncClient
             self.judge_client = AsyncClient()
@@ -336,7 +327,7 @@ class MTBenchTTFTEvaluator:
         all_metrics = {}
         
         for optimization_name, outputs in all_outputs.items():
-            logger.info(f"\n📊 Evaluating {optimization_name}...")
+            logger.info(f"\n Evaluating {optimization_name}...")
             
             turn1_scores = []
             turn2_scores = []
@@ -348,7 +339,7 @@ class MTBenchTTFTEvaluator:
             for output in outputs:
                 category = output["category"]
                 
-                # Score each turn
+
                 for turn_data in output["turns"]:
                     turn_num = turn_data["turn"]
                     score = await self._score_response(
@@ -365,17 +356,17 @@ class MTBenchTTFTEvaluator:
                         category_scores[category]["turn2"].append(score)
                         ttft_turn2.append(turn_data["ttft"])
                     
-                    # Update distribution
+
                     score_int = int(round(score))
                     if 1 <= score_int <= 10:
                         score_distribution[score_int] += 1
             
-            # Calculate metrics
+
             avg_turn1 = sum(turn1_scores) / len(turn1_scores) if turn1_scores else 0
             avg_turn2 = sum(turn2_scores) / len(turn2_scores) if turn2_scores else 0
             overall_avg = (avg_turn1 + avg_turn2) / 2
             
-            # Category breakdown
+
             category_breakdown = {}
             for cat, scores in category_scores.items():
                 if scores["turn1"]:
@@ -388,15 +379,15 @@ class MTBenchTTFTEvaluator:
                         "count": len(scores["turn1"])
                     }
             
-            # Average TTFT
+
             avg_ttft_turn1 = sum(ttft_turn1) / len(ttft_turn1) if ttft_turn1 else 0
             avg_ttft_turn2 = sum(ttft_turn2) / len(ttft_turn2) if ttft_turn2 else 0
             
-            # Confidence interval
+
             all_scores = turn1_scores + turn2_scores
             ci_lower, ci_upper = self._calculate_confidence_interval(all_scores)
             
-            # Create metrics
+
             metrics = MTBenchMetrics(
                 optimization=optimization_name,
                 turn1_avg_score=avg_turn1,
@@ -412,13 +403,13 @@ class MTBenchTTFTEvaluator:
             
             all_metrics[optimization_name] = metrics
             
-            logger.info(f"   ✅ Overall Score: {overall_avg:.2f} [{ci_lower:.2f}, {ci_upper:.2f}]")
-            logger.info(f"   ⏱️ Avg TTFT: Turn1={avg_ttft_turn1:.3f}s, Turn2={avg_ttft_turn2:.3f}s")
+            logger.info(f"    Overall Score: {overall_avg:.2f} [{ci_lower:.2f}, {ci_upper:.2f}]")
+            logger.info(f"    Avg TTFT: Turn1={avg_ttft_turn1:.3f}s, Turn2={avg_ttft_turn2:.3f}s")
         
         return all_metrics
     
     async def _score_response(self, question: str, response: str) -> float:
-        """Score a single response using judge"""
+
         
         score_prompt = f"""You are an expert evaluator for the MT-Bench benchmark.
 
@@ -453,20 +444,20 @@ Output only a number between 1-10."""
                 )
                 score_text = response.choices[0].message.content
             
-            # Parse score
+
             matches = re.findall(r'(\d+(?:\.\d+)?)', score_text)
             if matches:
                 score = float(matches[0])
                 return min(10, max(1, score))
             else:
-                return 5.0  # Default
+                return 5.0  
                 
         except Exception as e:
             logger.error(f"Scoring error: {e}")
             return 5.0
     
     def _calculate_confidence_interval(self, scores: List[float], confidence: float = 0.95) -> Tuple[float, float]:
-        """Calculate confidence interval for scores"""
+
         if not scores:
             return (0, 0)
         
@@ -486,11 +477,11 @@ Output only a number between 1-10."""
         return (ci_lower, ci_upper)
     
     def generate_report(self, metrics: Dict[str, MTBenchMetrics]):
-        """Generate comprehensive evaluation report"""
+
         
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         
-        # Create report
+
         report = []
         report.append("="*80)
         report.append("MT-BENCH TTFT OPTIMIZATION EVALUATION REPORT")
@@ -500,13 +491,13 @@ Output only a number between 1-10."""
         report.append(f"Judge: {self.judge_provider}/{self.judge_model}")
         report.append("")
         
-        # Summary table
+
         report.append("SUMMARY RESULTS")
         report.append("-"*80)
         report.append(f"{'Optimization':<25} {'Overall':<10} {'Turn1':<10} {'Turn2':<10} {'TTFT-T1':<10} {'TTFT-T2':<10}")
         report.append("-"*80)
         
-        # Sort by overall score
+
         sorted_metrics = sorted(metrics.items(), key=lambda x: x[1].overall_avg_score, reverse=True)
         
         for opt_name, m in sorted_metrics:
@@ -519,28 +510,28 @@ Output only a number between 1-10."""
                 f"{m.ttft_turn2:<10.3f}"
             )
         
-        # Best configurations
+
         report.append("")
         report.append("TOP PERFORMERS")
         report.append("-"*40)
         
-        # Best overall score
+
         best_score = max(metrics.items(), key=lambda x: x[1].overall_avg_score)
-        report.append(f"🥇 Highest Score: {best_score[0]} ({best_score[1].overall_avg_score:.2f}/10)")
+        report.append(f" Highest Score: {best_score[0]} ({best_score[1].overall_avg_score:.2f}/10)")
         
-        # Fastest TTFT
+
         fastest = min(metrics.items(), key=lambda x: x[1].ttft_turn1 + x[1].ttft_turn2)
         avg_ttft = (fastest[1].ttft_turn1 + fastest[1].ttft_turn2) / 2
-        report.append(f"⚡ Fastest TTFT: {fastest[0]} ({avg_ttft:.3f}s avg)")
-        
-        # Best balanced
+        report.append(f" Fastest TTFT: {fastest[0]} ({avg_ttft:.3f}s avg)")
+
+
         balanced_scores = [(name, m.overall_avg_score / ((m.ttft_turn1 + m.ttft_turn2) / 2)) 
                           for name, m in metrics.items() if m.ttft_turn1 > 0]
         if balanced_scores:
             best_balanced = max(balanced_scores, key=lambda x: x[1])
-            report.append(f"⚖️ Best Balanced: {best_balanced[0]}")
+            report.append(f" Best Balanced: {best_balanced[0]}")
         
-        # Category breakdown
+
         report.append("")
         report.append("CATEGORY PERFORMANCE (Top 3)")
         report.append("-"*40)
@@ -557,12 +548,12 @@ Output only a number between 1-10."""
             for opt_name, score in cat_scores[:3]:
                 report.append(f"  {opt_name}: {score:.2f}")
         
-        # Score distribution
+
         report.append("")
         report.append("SCORE DISTRIBUTION")
         report.append("-"*40)
         
-        # Aggregate distribution
+
         total_dist = {i: 0 for i in range(1, 11)}
         for m in metrics.values():
             for score, count in m.score_distribution.items():
@@ -576,7 +567,7 @@ Output only a number between 1-10."""
                 bar = "█" * int(pct / 2)
                 report.append(f"  {score:2d}: {bar:<25} {count:3d} ({pct:.1f}%)")
         
-        # Statistical insights
+
         report.append("")
         report.append("STATISTICAL INSIGHTS")
         report.append("-"*40)
@@ -590,12 +581,12 @@ Output only a number between 1-10."""
         report.append(f"TTFT Range: {min(ttfts):.3f}s - {max(ttfts):.3f}s")
         report.append(f"TTFT Mean: {np.mean(ttfts):.3f}s")
         
-        # Correlation analysis
+
         if len(overall_scores) > 2:
             correlation = np.corrcoef(overall_scores, ttfts)[0, 1]
             report.append(f"Score-TTFT Correlation: {correlation:.3f}")
         
-        # Save report
+
         report_text = "\n".join(report)
         report_file = self.reports_dir / f"mt_bench_report_{timestamp}.txt"
         
@@ -605,14 +596,14 @@ Output only a number between 1-10."""
         print(report_text)
         logger.info(f"\n📄 Report saved to: {report_file}")
         
-        # Save metrics as CSV
+
         self._save_metrics_csv(metrics, timestamp)
         
-        # Create visualizations
+
         self._create_visualizations(metrics, timestamp)
     
     def _save_metrics_csv(self, metrics: Dict[str, MTBenchMetrics], timestamp: str):
-        """Save metrics to CSV"""
+
         df_data = []
         
         for opt_name, m in metrics.items():
@@ -631,17 +622,17 @@ Output only a number between 1-10."""
         df = pd.DataFrame(df_data)
         csv_file = self.reports_dir / f"mt_metrics_{timestamp}.csv"
         df.to_csv(csv_file, index=False)
-        logger.info(f"📊 Metrics CSV saved to: {csv_file}")
+        logger.info(f" Metrics CSV saved to: {csv_file}")
     
     def _create_visualizations(self, metrics: Dict[str, MTBenchMetrics], timestamp: str):
         """Create visualizations (placeholder for actual implementation)"""
-        logger.info("📈 Creating visualizations...")
-        # Would create charts here using matplotlib/seaborn
+        logger.info(" Creating visualizations...")
+
         pass
 
 
 async def main():
-    """Main execution function"""
+
     
     parser = argparse.ArgumentParser(
         description="Research-Grade MT-Bench TTFT Evaluation System",
@@ -702,18 +693,18 @@ Examples:
     
     args = parser.parse_args()
     
-    # Check requirements
+
     if args.judge == "gpt4" and not os.environ.get("OPENAI_API_KEY"):
-        logger.warning("⚠️ GPT-4 judge requires OPENAI_API_KEY")
+        logger.warning(" GPT-4 judge requires OPENAI_API_KEY")
         if input("Continue with Ollama judge instead? (y/n): ").lower() != 'y':
             return
         args.judge = "ollama"
     
     if args.test == "together" and not os.environ.get("TOGETHER_API_KEY"):
-        logger.error("❌ Together provider requires TOGETHER_API_KEY")
+        logger.error(" Together provider requires TOGETHER_API_KEY")
         return
     
-    # Parse optimizations
+
     optimizations = None
     if args.optimizations:
         opt_map = {
@@ -727,43 +718,43 @@ Examples:
         }
         optimizations = [opt_map[name] for name in args.optimizations]
     
-    # Create evaluator
+
     evaluator = MTBenchTTFTEvaluator(
         test_provider=args.test,
         judge_provider=args.judge,
         judge_model=args.judge_model
     )
     
-    # Filter categories if specified
+
     if args.categories:
         evaluator.categories = args.categories
     
-    # Generate outputs
+
     if not args.skip_generation:
         model_outputs = await evaluator.generate_ttft_outputs(
             optimizations=optimizations,
             max_examples=args.max_examples
         )
     else:
-        # Load existing outputs
+
         logger.info("Loading existing outputs...")
         model_outputs = {}
-        # Would implement loading logic here
+
     
-    # Evaluate
+
     metrics = await evaluator.evaluate_outputs(model_outputs)
     
-    # Generate report
+
     evaluator.generate_report(metrics)
     
     print(f"\n{'='*60}")
-    print(f"✅ EVALUATION COMPLETE")
+    print(f" EVALUATION COMPLETE")
     print(f"{'='*60}")
-    print(f"📁 Results: {evaluator.output_dir}")
+    print(f" Results: {evaluator.output_dir}")
     
     # Show summary
     if metrics:
-        print(f"\n🏔️ MT-Bench Scores (Research-Grade):")
+        print(f"\n MT-Bench Scores (Research-Grade):")
         for name, m in sorted(metrics.items(), 
                             key=lambda x: x[1].overall_avg_score,
                             reverse=True):
@@ -771,7 +762,7 @@ Examples:
                  f"[{m.confidence_interval[0]:.2f}, {m.confidence_interval[1]:.2f}] "
                  f"TTFT: {(m.ttft_turn1 + m.ttft_turn2)/2:.3f}s")
     
-    print(f"\n💡 These scores:")
+    print(f"\n These scores:")
     print(f"   • Use multi-turn evaluation methodology")
     print(f"   • Include category-wise performance breakdown")
     print(f"   • Provide 95% confidence intervals")
