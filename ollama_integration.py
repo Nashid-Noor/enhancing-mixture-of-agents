@@ -10,20 +10,20 @@ import requests
 from typing import List, Dict, Any, Optional
 from datetime import datetime
 
-# Import the existing TTFT tracker
+
 from self_moa_integration_ttft import TTFTTracker
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger('ollama_moa')
 
 class OllamaClient:
-    """Simple Ollama client for API calls"""
+
     
     def __init__(self, base_url: str = "http://localhost:11434"):
         self.base_url = base_url.rstrip('/')
         
     def _make_request(self, endpoint: str, data: Dict) -> Dict:
-        """Make synchronous request to Ollama API"""
+
         url = f"{self.base_url}{endpoint}"
         try:
             response = requests.post(url, json=data, timeout=900)
@@ -34,15 +34,12 @@ class OllamaClient:
             raise
     
     async def _make_async_request(self, endpoint: str, data: Dict) -> Dict:
-        """Make asynchronous request to Ollama API"""
-        # Simple async wrapper around sync request
-        # In production, you'd use aiohttp
         import asyncio
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self._make_request, endpoint, data)
     
     def chat(self, model: str, messages: List[Dict], **kwargs) -> Dict:
-        """Synchronous chat completion"""
+
         data = {
             "model": model,
             "messages": messages,
@@ -52,7 +49,7 @@ class OllamaClient:
         return self._make_request("/api/chat", data)
     
     async def chat_async(self, model: str, messages: List[Dict], **kwargs) -> Dict:
-        """Asynchronous chat completion"""
+
         data = {
             "model": model,
             "messages": messages,
@@ -62,7 +59,7 @@ class OllamaClient:
         return await self._make_async_request("/api/chat", data)
     
     def chat_stream(self, model: str, messages: List[Dict], **kwargs):
-        """Streaming chat completion"""
+
         data = {
             "model": model,
             "messages": messages,
@@ -90,7 +87,6 @@ class OllamaClient:
         """Convert Together AI style parameters to Ollama options"""
         options = {}
         
-        # Parameter mapping
         if 'temperature' in kwargs:
             options['temperature'] = kwargs['temperature']
         if 'max_tokens' in kwargs:
@@ -112,7 +108,7 @@ class OllamaClient:
             return []
 
 class ModelMapper:
-    """Maps Together AI model names to Ollama model names"""
+
     
         
     MODEL_MAPPING = {
@@ -161,7 +157,7 @@ class OllamaSelfMoA:
         use_self_moa_seq: bool = False,
         max_seq_rounds: int = 3
     ):
-        # Map Together AI model names to Ollama equivalents
+
         self.proposer_model = ModelMapper.map_model(proposer_model)
         self.aggregator_model = ModelMapper.map_model(aggregator_model) if not use_task_specific_aggregator else self.proposer_model
         
@@ -181,7 +177,6 @@ class OllamaSelfMoA:
         self.use_self_moa_seq = use_self_moa_seq
         self.max_seq_rounds = max_seq_rounds
         
-        # Initialize TTFT tracker
         self.ttft_tracker = TTFTTracker()
         
         logger.info(f"Ollama Self-MoA Configuration:")
@@ -193,14 +188,14 @@ class OllamaSelfMoA:
     def get_final_system_prompt(self, system_prompt, results):
         """Construct a system prompt that includes the previous responses to synthesize."""
         if isinstance(results[0], dict):
-            # Handle quality-weighted results
+
             formatted_results = []
             for i, result in enumerate(results):
                 quality_indicator = f" (Quality: {result['quality']:.2f})" if 'quality' in result else ""
                 formatted_results.append(f"{i+1}. {result['content']}{quality_indicator}")
             return system_prompt + "\n" + "\n".join(formatted_results)
         else:
-            # Handle simple string results
+
             return (
                 system_prompt
                 + "\n"
@@ -208,7 +203,7 @@ class OllamaSelfMoA:
             )
     
     async def assess_response_quality(self, response: str) -> float:
-        """Assess the quality of a response using simple heuristics."""
+
         if len(response.strip()) < 50:
             return 0.5
         elif any(phrase in response.lower() for phrase in ["i don't know", "unclear", "cannot determine"]):
@@ -219,10 +214,10 @@ class OllamaSelfMoA:
             return 0.85
     
     async def run_proposer(self, layer_idx, proposer_idx, prev_response=None, use_different_seed=True):
-        """Run a single proposer with Ollama"""
+
         self.ttft_tracker.mark_proposer_start(layer_idx, proposer_idx)
         
-        # Create temperature variation for diversity
+
         if use_different_seed:
             temp_offset = (proposer_idx - self.num_proposers/2) * 0.05
             current_temp = self.temperature + temp_offset
@@ -275,7 +270,7 @@ class OllamaSelfMoA:
             return response_content
     
     async def standard_aggregation(self, results):
-        """Standard aggregation with TTFT tracking using Ollama"""
+
         self.ttft_tracker.mark_aggregator_start(self.layers - 1)
         first_token_seen = False
         
@@ -289,7 +284,7 @@ class OllamaSelfMoA:
         
         full_response = ""
         try:
-            # Use streaming for TTFT measurement
+
             for chunk in self.client.chat_stream(
                 model=self.aggregator_model,
                 messages=messages
@@ -314,18 +309,18 @@ class OllamaSelfMoA:
         return full_response
     
     async def run(self):
-        """Run the Ollama Self-MoA process"""
+
         self.ttft_tracker.reset()
         self.ttft_tracker.start()
         
         logger.info(f"Starting Ollama Self-MoA with proposer: {self.proposer_model}")
         logger.info(f"Using aggregator: {self.aggregator_model}")
         
-        # First layer: generate multiple responses
+
         self.ttft_tracker.mark_layer_start(0)
         
         if self.use_sequential:
-            # Sequential processing for faster TTFT
+
             results = []
             tasks = []
             
@@ -333,7 +328,6 @@ class OllamaSelfMoA:
                 task = asyncio.create_task(self.run_proposer(0, idx, use_different_seed=True))
                 tasks.append(task)
             
-            # Wait for first result
             completed = 0
             while completed < 1:
                 done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
@@ -343,14 +337,13 @@ class OllamaSelfMoA:
                     tasks.remove(task)
                     completed += 1
             
-            # Get remaining results
             if tasks:
                 remaining_results = await asyncio.gather(*tasks, return_exceptions=True)
                 for r in remaining_results:
                     if not isinstance(r, Exception):
                         results.append(r)
         else:
-            # Standard parallel processing
+
             tasks = []
             for idx in range(self.num_proposers):
                 task = self.run_proposer(0, idx, use_different_seed=True)
@@ -360,7 +353,7 @@ class OllamaSelfMoA:
         
         logger.info(f"Layer 0 completed with {len(results)} proposer responses")
         
-        # Intermediate layers
+
         for layer_idx in range(1, self.layers - 1):
             self.ttft_tracker.mark_layer_start(layer_idx)
             tasks = []
@@ -371,11 +364,9 @@ class OllamaSelfMoA:
             results = await asyncio.gather(*tasks)
             logger.info(f"Layer {layer_idx} completed")
         
-        # Final aggregation
         self.ttft_tracker.mark_layer_start(self.layers - 1)
         final_response = await self.standard_aggregation(results)
         
-        # Mark completion
         self.ttft_tracker.mark_complete()
         self.ttft_tracker.log_metrics()
         
@@ -397,7 +388,6 @@ class OllamaMoA:
         use_sliding_window: bool = False,
         window_size: int = 4
     ):
-        # Map all model names to Ollama equivalents
         self.reference_models = [ModelMapper.map_model(model) for model in reference_models]
         self.aggregator_model = ModelMapper.map_model(aggregator_model)
         
@@ -410,7 +400,6 @@ class OllamaMoA:
         self.use_sliding_window = use_sliding_window
         self.window_size = window_size
         
-        # Initialize TTFT tracker
         self.ttft_tracker = TTFTTracker()
         
         logger.info(f"Ollama Traditional MoA Configuration:")
@@ -419,7 +408,6 @@ class OllamaMoA:
         logger.info(f"  - Ollama URL: {ollama_base_url}")
     
     def get_final_system_prompt(self, system_prompt, results):
-        """Construct a system prompt that includes the previous responses to synthesize."""
         return (
             system_prompt
             + "\n"
@@ -427,7 +415,6 @@ class OllamaMoA:
         )
     
     async def run_llm(self, model, layer_idx, proposer_idx, prev_response=None):
-        """Run a single LLM call with Ollama"""
         self.ttft_tracker.mark_proposer_start(layer_idx, proposer_idx)
         
         try:
@@ -506,7 +493,6 @@ class OllamaMoA:
         
         logger.info(f"Starting Ollama Traditional MoA with {len(self.reference_models)} models")
         
-        # First layer of proposers
         self.ttft_tracker.mark_layer_start(0)
         tasks = []
         for idx, model in enumerate(self.reference_models):
@@ -515,7 +501,6 @@ class OllamaMoA:
         
         results = await asyncio.gather(*tasks)
         
-        # Intermediate layers
         for layer_idx in range(1, self.layers - 1):
             self.ttft_tracker.mark_layer_start(layer_idx)
             tasks = []
@@ -525,7 +510,6 @@ class OllamaMoA:
             
             results = await asyncio.gather(*tasks)
         
-        # Final aggregation
         self.ttft_tracker.mark_layer_start(self.layers - 1)
         final_response = await self.standard_aggregation(results)
         
@@ -534,7 +518,6 @@ class OllamaMoA:
         
         return final_response, self.ttft_tracker.get_ttft()
 
-# Utility functions for easy provider switching
 def create_self_moa(provider="together", **kwargs):
     if provider.lower() == "ollama":
         from ollama_integration import OllamaSelfMoA
@@ -546,16 +529,16 @@ def create_self_moa(provider="together", **kwargs):
         return SelfMoA(**together_kwargs)
 
 def create_moa(provider="together", **kwargs):
-    """Factory function to create Traditional MoA with provider choice"""
+
     if provider.lower() == "ollama":
         from ollama_integration import OllamaMoA
         return OllamaMoA(**kwargs)
-    else:  # together
+    else:  
         from self_moa_integration_ttft import MoA
         together_kwargs = {k: v for k, v in kwargs.items() 
                           if k not in ['ollama_base_url']}
         
-        # Add Together AI clients
+
         from together import Together, AsyncTogether
         api_key = os.environ.get("TOGETHER_API_KEY")
         together_kwargs['together_client'] = Together(api_key=api_key)
@@ -563,7 +546,7 @@ def create_moa(provider="together", **kwargs):
         
         return MoA(**together_kwargs)
 
-# Example usage and testing
+
 async def test_ollama_integration():
     """Test function to verify Ollama integration works"""
     logger.info("Testing Ollama integration...")
@@ -572,7 +555,7 @@ async def test_ollama_integration():
     system_prompt = """You have been provided with multiple responses to the user's question. Your task is to synthesize these responses into a single, comprehensive, and high-quality answer."""
     
     try:
-        # Test Ollama Self-MoA
+
         ollama_self_moa = OllamaSelfMoA(
             proposer_model="meta-llama/Llama-3.3-70B-Instruct-Turbo",  
             aggregator_model="meta-llama/Llama-3.3-70B-Instruct-Turbo",
@@ -596,5 +579,5 @@ async def test_ollama_integration():
         return False
 
 if __name__ == "__main__":
-    # Test the integration
+
     asyncio.run(test_ollama_integration())
